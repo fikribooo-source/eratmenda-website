@@ -1,0 +1,3189 @@
+{
+ "about": "Stock-take of the old Eratmenda site (old index.html = the live page). Checked by check.mjs.",
+ "counts": {
+  "sections": 8,
+  "menuItems": 41,
+  "menuByCategory": {
+   "Nasi Katok": 6,
+   "Nasi Penyet": 4,
+   "Lamb": 3,
+   "Noodles": 7,
+   "Burger": 6,
+   "Snacks": 8,
+   "Drinks": 7
+  },
+  "priceToBeConfirmed": [
+   "Nasi Penyet Kambing",
+   "Softdrink / Mineral Water"
+  ],
+  "unavailable": [
+   "Sambal Sotong with Spicy Chili Oil 100g",
+   "Sambal Sotong with Spicy Chili Oil 200g"
+  ],
+  "washerPrices": 6,
+  "dryerSizes": 2,
+  "parcelRows": 4,
+  "shoppingRows": 4,
+  "translationPairs": 141,
+  "editorTabs": 6
+ },
+ "data": {
+  "companyDetails": {
+   "businessName": "ERATMENDA ENTERPRISE",
+   "intro": "Eratmenda Enterprise brings three everyday services together at one address in Telisai: a self-service laundry open 24/7 (closed Fridays 12:00 PM – 2:00 PM), EM Fastfood serving rice dishes, noodles, burgers and drinks from 8:00 AM to 4:00 PM, and EM Parcel Services for parcel forwarding and personal shopping from Malaysia.",
+   "address": "NO. 2, SPG.1535, KG TELISAI, TUTONG, TC1145. NEGARA BRUNEI DARUSSALAM.",
+   "phone": "+673 744 1905",
+   "whatsappNumber": "6737441905",
+   "email": "EratmendaEnterprise@gmail.com",
+   "mapsUrl": "https://share.google/bZEkmE9E13l6KVWZS",
+   "instagram": "",
+   "facebook": "",
+   "tiktok": "",
+   "laundryAddress": "",
+   "laundryHours": "24 hours, 7 days a week (closed Fridays 12:00 PM – 2:00 PM)",
+   "laundryPhone": "",
+   "foodAddress": "",
+   "foodHours": "8:00 AM – 4:00 PM",
+   "foodPhone": "",
+   "parcelTelisaiAddress": "",
+   "parcelKeramutAddress": "To be confirmed"
+  },
+  "laundryPrices": {
+   "freeNote": "Detergent, sanitizer and softener are included FREE with every wash.",
+   "washer": {
+    "temps": [
+     "Cool",
+     "Warm",
+     "Hot"
+    ],
+    "rows": [
+     {
+      "size": "14kg",
+      "prices": [
+       3,
+       4,
+       5
+      ]
+     },
+     {
+      "size": "28kg",
+      "prices": [
+       5,
+       6,
+       7
+      ]
+     }
+    ]
+   },
+   "dryer": {
+    "rows": [
+     {
+      "size": "14kg",
+      "time": "25 minutes",
+      "price": 2,
+      "extra": "Additional time (6 min)",
+      "extraPrice": 1
+     },
+     {
+      "size": "20kg",
+      "time": "25 minutes",
+      "price": 3,
+      "extra": "Additional time (6 min)",
+      "extraPrice": 1
+     }
+    ]
+   }
+  },
+  "menuItems": [
+   {
+    "name": "Nasi Katok Ayam",
+    "category": "Nasi Katok",
+    "price": 1,
+    "available": true
+   },
+   {
+    "name": "Nasi Katok Udang",
+    "category": "Nasi Katok",
+    "price": 2,
+    "available": true
+   },
+   {
+    "name": "Nasi Katok Kambing",
+    "category": "Nasi Katok",
+    "price": 3,
+    "available": true
+   },
+   {
+    "name": "Nasi Katok Sambal Sotong + Ayam",
+    "category": "Nasi Katok",
+    "price": 2.5,
+    "available": true
+   },
+   {
+    "name": "Nasi Katok Tenggiri Goreng",
+    "category": "Nasi Katok",
+    "price": 2,
+    "available": true
+   },
+   {
+    "name": "Tongkeng Goreng",
+    "category": "Nasi Katok",
+    "price": 1,
+    "description": "4 pcs",
+    "available": true
+   },
+   {
+    "name": "Nasi Ayam Penyet",
+    "category": "Nasi Penyet",
+    "price": 3.5,
+    "available": true
+   },
+   {
+    "name": "Nasi Udang Penyet",
+    "category": "Nasi Penyet",
+    "price": 3.5,
+    "available": true
+   },
+   {
+    "name": "Nasi Keli Penyet",
+    "category": "Nasi Penyet",
+    "price": 3.5,
+    "available": true
+   },
+   {
+    "name": "Nasi Penyet Kambing",
+    "category": "Nasi Penyet",
+    "price": null,
+    "available": true
+   },
+   {
+    "name": "Lamb & Rice",
+    "category": "Lamb",
+    "price": 3,
+    "available": true
+   },
+   {
+    "name": "Lamb & Indomee",
+    "category": "Lamb",
+    "price": 3.5,
+    "available": true
+   },
+   {
+    "name": "Lamb & Fries",
+    "category": "Lamb",
+    "price": 3.5,
+    "available": true
+   },
+   {
+    "name": "Kuey Teow Ayam",
+    "category": "Noodles",
+    "price": 3.5,
+    "available": true
+   },
+   {
+    "name": "Kuey Teow Daging",
+    "category": "Noodles",
+    "price": 4,
+    "available": true
+   },
+   {
+    "name": "Kuey Teow Seafood",
+    "category": "Noodles",
+    "price": 5,
+    "available": true
+   },
+   {
+    "name": "Mee Goreng Ayam",
+    "category": "Noodles",
+    "price": 3.5,
+    "available": true
+   },
+   {
+    "name": "Mee Goreng Daging",
+    "category": "Noodles",
+    "price": 4,
+    "available": true
+   },
+   {
+    "name": "Mee Goreng Seafood",
+    "category": "Noodles",
+    "price": 5,
+    "available": true
+   },
+   {
+    "name": "Indomee Penyet",
+    "category": "Noodles",
+    "price": 3.5,
+    "available": true
+   },
+   {
+    "name": "EM Chicken Crispy Burger",
+    "category": "Burger",
+    "price": 2.5,
+    "available": true
+   },
+   {
+    "name": "EM Lamb Burger",
+    "category": "Burger",
+    "price": 2.5,
+    "available": true
+   },
+   {
+    "name": "EM Beef Burger",
+    "category": "Burger",
+    "price": 3,
+    "available": true
+   },
+   {
+    "name": "Chicken Crispy Burger + Fries (Combo)",
+    "category": "Burger",
+    "price": 4,
+    "description": "Includes 1 free fruits syrup drink",
+    "available": true
+   },
+   {
+    "name": "Lamb Burger + Fries (Combo)",
+    "category": "Burger",
+    "price": 4,
+    "description": "Includes 1 free fruits syrup drink",
+    "available": true
+   },
+   {
+    "name": "Beef Burger + Fries (Combo)",
+    "category": "Burger",
+    "price": 5,
+    "description": "Includes 1 free fruits syrup drink",
+    "available": true
+   },
+   {
+    "name": "French Fries",
+    "category": "Snacks",
+    "price": 1.5,
+    "available": true
+   },
+   {
+    "name": "French Fries Double Cheezy",
+    "category": "Snacks",
+    "price": 2.5,
+    "available": true
+   },
+   {
+    "name": "Papa John",
+    "category": "Snacks",
+    "price": 2.5,
+    "available": true
+   },
+   {
+    "name": "Chicken Nuggets",
+    "category": "Snacks",
+    "price": 1,
+    "available": true
+   },
+   {
+    "name": "Chicken Sausage",
+    "category": "Snacks",
+    "price": 1,
+    "available": true
+   },
+   {
+    "name": "Lok Lok",
+    "category": "Snacks",
+    "price": 1,
+    "unit": "per stick",
+    "description": "Tomyam soup",
+    "available": true
+   },
+   {
+    "name": "Sambal Sotong with Spicy Chili Oil",
+    "category": "Snacks",
+    "price": 3,
+    "unit": "100g",
+    "available": false
+   },
+   {
+    "name": "Sambal Sotong with Spicy Chili Oil",
+    "category": "Snacks",
+    "price": 5,
+    "unit": "200g",
+    "available": false
+   },
+   {
+    "name": "Pop Ice",
+    "category": "Drinks",
+    "price": 1,
+    "available": true
+   },
+   {
+    "name": "Oreo Milk Blended",
+    "category": "Drinks",
+    "price": 2,
+    "available": true
+   },
+   {
+    "name": "Iced KitKat Blended",
+    "category": "Drinks",
+    "price": 2,
+    "available": true
+   },
+   {
+    "name": "Iced Milo Blended",
+    "category": "Drinks",
+    "price": 1.8,
+    "available": true
+   },
+   {
+    "name": "Hot / Cold Drink",
+    "category": "Drinks",
+    "price": 1,
+    "description": "Honey Lemon, Horlicks, Kopi 'O', Lemon Tea, Milo, Nescafe, Teh Tarik, Teh 'O'",
+    "available": true
+   },
+   {
+    "name": "Add On Pop Ice (with Combo)",
+    "category": "Drinks",
+    "price": 0.5,
+    "available": true
+   },
+   {
+    "name": "Softdrink / Mineral Water",
+    "category": "Drinks",
+    "price": null,
+    "available": true
+   }
+  ],
+  "parcelPrices": [
+   {
+    "label": "Small parcel",
+    "detail": "Accessories, small cosmetics, clothing",
+    "price": 3
+   },
+   {
+    "label": "Medium parcel",
+    "detail": "Shoes, small appliances",
+    "price": 5
+   },
+   {
+    "label": "Large parcel",
+    "detail": "",
+    "price": 8
+   },
+   {
+    "label": "Oversized / heavy parcel",
+    "detail": "Price provided by quotation",
+    "price": null
+   }
+  ],
+  "personalShoppingFees": [
+   {
+    "label": "Item value up to BND 50",
+    "fee": "10% (minimum BND 3.00)"
+   },
+   {
+    "label": "BND 50.01 to BND 150",
+    "fee": "7%"
+   },
+   {
+    "label": "Above BND 150",
+    "fee": "5%"
+   },
+   {
+    "label": "Special sourcing requests",
+    "fee": "Quotation-based"
+   }
+  ],
+  "parcelButtons": [
+   {
+    "label": "Parcel Collection",
+    "url": "https://forms.gle/H4xcTHTJk55A99XMA"
+   },
+   {
+    "label": "Personal Shopping",
+    "url": "https://forms.gle/FPvkjH4h3uGfHaPE9"
+   }
+  ],
+  "images": {
+   "logo": "",
+   "hero": "",
+   "cardLaundry": "",
+   "cardFood": "",
+   "cardParcel": ""
+  },
+  "menuNotes": [
+   {
+    "title": "Sambal Options",
+    "onlyIn": "Nasi Katok",
+    "text": "Sambal Biasa · Sambal Pusu Lava · Sambal Penyet · Sambal Geprek · Sambal Sotong"
+   },
+   {
+    "title": "Combo Burger",
+    "onlyIn": "Burger",
+    "text": "Every combo burger comes with 1 free fruits syrup drink. Add on a Pop Ice for BND 0.50."
+   }
+  ]
+ },
+ "formButtons": [
+  {
+   "button": "Parcel Collection",
+   "url": "https://forms.gle/H4xcTHTJk55A99XMA",
+   "oldIcon": "📦",
+   "desc": "Register your parcel so we can receive it and notify you when it is ready."
+  },
+  {
+   "button": "Personal Shopping",
+   "url": "https://forms.gle/FPvkjH4h3uGfHaPE9",
+   "oldIcon": "🛍️",
+   "desc": "Tell us what you want to buy and we will send you a quotation before purchasing."
+  }
+ ],
+ "whatsappMessages": [
+  {
+   "en": "Hello Eratmenda Enterprise, I would like to make an enquiry.",
+   "ms": "Salam Eratmenda Enterprise, saya ingin membuat pertanyaan."
+  },
+  {
+   "en": "Hello Eratmenda Laundry, I would like to make an enquiry.",
+   "ms": "Salam Eratmenda Laundry, saya ingin membuat pertanyaan tentang dobi."
+  },
+  {
+   "en": "Hello EM Fastfood, I would like to ask about your menu.",
+   "ms": "Salam EM Fastfood, saya ingin bertanya tentang menu anda."
+  },
+  {
+   "en": "Hello EM Parcel Services, I would like to make a parcel enquiry.",
+   "ms": "Salam EM Parcel Services, saya ingin bertanya tentang perkhidmatan parsel."
+  }
+ ],
+ "images": [
+  {
+   "where": "header",
+   "what": "logo (img#brandImg)",
+   "alt": "Eratmenda Enterprise",
+   "file": "logo.txt"
+  },
+  {
+   "where": "head",
+   "what": "favicon",
+   "file": "icon.txt"
+  },
+  {
+   "where": "businesses",
+   "what": "drawing",
+   "alt": "Washing machine and dryer"
+  },
+  {
+   "where": "businesses",
+   "what": "drawing",
+   "alt": "Burger and fries"
+  },
+  {
+   "where": "businesses",
+   "what": "drawing",
+   "alt": "Parcel boxes"
+  }
+ ],
+ "editorOpenedBy": [
+  "?edit in the address",
+  "#edit in the address",
+  "Ctrl+Shift+E",
+  "triple click on the footer"
+ ],
+ "editorMessages": [
+  "Draft saved in this browser.",
+  "Pictures too large for the browser draft — click “Save updated website file” before closing this page."
+ ],
+ "draftKey": "eratmenda_draft_v5",
+ "languageKey": "eratmenda_lang",
+ "savedFileName": "eratmenda_enterprise_website.html",
+ "translations": {
+  "Laundry · Fastfood · Parcel Services": "Dobi · Makanan · Parsel",
+  "About": "Tentang Kami",
+  "Businesses": "Perniagaan",
+  "Laundry": "Dobi",
+  "Fastfood": "Makanan",
+  "Parcel Services": "Parsel",
+  "Location": "Lokasi",
+  "Contact": "Hubungi",
+  "Contact Us": "Hubungi Kami",
+  "Your everyday stop in Telisai": "Untuk keperluan harian anda di Telisai",
+  "Wash. Eat. Collect.": "Cuci. Makan. Ambil.",
+  "All in one stop.": "Semua di satu tempat.",
+  "Self-service laundry open 24/7, meals from EM Fastfood and parcel forwarding from Malaysia — all at one address in Telisai, Brunei.": "Dobi layan diri dibuka 24 jam, makanan dari EM Fastfood dan penghantaran parsel dari Malaysia — semuanya di satu alamat di Telisai, Brunei.",
+  "See What We Offer": "Lihat Perkhidmatan Kami",
+  "Get in Touch": "Hubungi Kami",
+  "Opening hours": "Waktu operasi",
+  "Collect in Telisai or Keramut": "Ambil di Telisai atau Keramut",
+  "Find us in Telisai →": "Cari kami di Telisai →",
+  "About Us": "Tentang Kami",
+  "Laundry, food and parcels under one roof.": "Dobi, makanan dan parsel di bawah satu bumbung.",
+  "Eratmenda Enterprise brings three everyday services together at one address in Telisai: a self-service laundry open 24/7 (closed Fridays 12:00 PM – 2:00 PM), EM Fastfood serving rice dishes, noodles, burgers and drinks from 8:00 AM to 4:00 PM, and EM Parcel Services for parcel forwarding and personal shopping from Malaysia.": "Eratmenda Enterprise menyediakan tiga perkhidmatan harian di satu alamat di Telisai. Dobi layan diri kami dibuka 24 jam sehari, 7 hari seminggu (tutup pada hari Jumaat, 12:00 tengah hari hingga 2:00 petang). EM Fastfood menjual hidangan nasi, mi, burger dan minuman dari 8:00 pagi hingga 4:00 petang. EM Parcel Services pula membantu anda menghantar parsel dan membeli barang dari Malaysia.",
+  "What We Do": "Apa Yang Kami Tawarkan",
+  "Our Businesses": "Perniagaan Kami",
+  "Explore the services offered by Eratmenda Enterprise.": "Kenali perkhidmatan yang ditawarkan oleh Eratmenda Enterprise.",
+  "01 · Laundry": "01 · Dobi",
+  "Convenient self-service washing and drying with clear, straightforward pricing.": "Basuh dan keringkan pakaian sendiri dengan mudah, pada harga yang jelas.",
+  "View laundry prices →": "Lihat harga dobi →",
+  "02 · Food": "02 · Makanan",
+  "Browse our nasi katok, nasi penyet, burgers, lok lok and drinks menu.": "Lihat menu nasi katok, nasi penyet, burger, lok lok dan minuman kami.",
+  "View food menu →": "Lihat menu makanan →",
+  "03 · Online Shopping": "03 · Beli-belah Dalam Talian",
+  "Parcel forwarding, personal shopping assistance and local parcel collection.": "Penghantaran parsel dari Malaysia, bantuan membeli barang untuk anda, dan pengambilan parsel berdekatan.",
+  "Explore parcel services →": "Lihat perkhidmatan parsel →",
+  "Wash. Dry. Done.": "Basuh. Keringkan. Siap.",
+  "Check our self-service laundry prices below.": "Lihat harga dobi layan diri kami di bawah.",
+  "Machine availability may vary. Please confirm at the shop.": "Mesin mungkin tidak sentiasa tersedia. Sila semak di kedai.",
+  "Detergent, sanitizer and softener are included FREE with every wash.": "Detergen, pembasmi kuman dan pelembut kain disertakan PERCUMA dengan setiap basuhan.",
+  "All prices are in Brunei Dollars (BND).": "Semua harga dalam Dolar Brunei (BND).",
+  "Size": "Saiz",
+  "Time": "Masa",
+  "Price": "Harga",
+  "Cool": "Sejuk",
+  "Warm": "Suam",
+  "Hot": "Panas",
+  "25 minutes": "25 minit",
+  "Additional time (6 min)": "Tambahan masa (6 minit)",
+  "Good food, made for every craving.": "Makanan sedap untuk setiap selera.",
+  "Browse our menu. All prices are in Brunei Dollars (BND) and shown clearly on every item.": "Lihat menu kami. Semua harga dalam Dolar Brunei (BND) dan dinyatakan pada setiap item.",
+  "Menu availability may vary. Please contact EM Fastfood to confirm current availability and prices.": "Menu yang tersedia mungkin berbeza. Sila hubungi EM Fastfood untuk menyemak menu dan harga terkini.",
+  "All": "Semua",
+  "No items found. Try another keyword.": "Tiada item dijumpai. Cuba kata kunci lain.",
+  "Lamb": "Kambing",
+  "Noodles": "Mi",
+  "Snacks": "Snek",
+  "Drinks": "Minuman",
+  "4 pcs": "4 keping",
+  "Includes 1 free fruits syrup drink": "Termasuk 1 minuman sirap buah percuma",
+  "Tomyam soup": "Sup tomyam",
+  "per stick": "setiap cucuk",
+  "Honey Lemon, Horlicks, Kopi 'O', Lemon Tea, Milo, Nescafe, Teh Tarik, Teh 'O'": "Madu Lemon, Horlicks, Kopi 'O', Teh Lemon, Milo, Nescafe, Teh Tarik, Teh 'O'",
+  "Hot / Cold Drink": "Minuman Panas / Sejuk",
+  "Softdrink / Mineral Water": "Minuman Ringan / Air Mineral",
+  "Add On Pop Ice (with Combo)": "Tambah Pop Ice (bersama Combo)",
+  "Lamb & Rice": "Kambing & Nasi",
+  "Lamb & Indomee": "Kambing & Indomee",
+  "Lamb & Fries": "Kambing & Kentang Goreng",
+  "French Fries": "Kentang Goreng",
+  "French Fries Double Cheezy": "Kentang Goreng Double Cheezy",
+  "Chicken Nuggets": "Nugget Ayam",
+  "Chicken Sausage": "Sosej Ayam",
+  "Sambal Options": "Pilihan Sambal",
+  "Every combo burger comes with 1 free fruits syrup drink. Add on a Pop Ice for BND 0.50.": "Setiap burger combo disertakan 1 minuman sirap buah percuma. Anda boleh menambah Pop Ice dengan BND 0.50.",
+  "Price to be confirmed": "Harga akan dimaklumkan",
+  "Unavailable": "Tidak tersedia",
+  "Search the menu…": "Cari dalam menu…",
+  "Shop in Malaysia. Collect in Brunei.": "Beli di Malaysia. Ambil di Brunei.",
+  "We help customers access Malaysian online shopping through parcel forwarding and personal shopping assistance.": "Kami membantu anda membeli barang dari kedai dalam talian Malaysia, melalui penghantaran parsel dan khidmat membeli bagi pihak anda.",
+  "Parcel Forwarding": "Penghantaran Parsel",
+  "Shop independently on supported Malaysian platforms, send your order to the designated Miri receiving address, then register your parcel details with us.": "Beli sendiri di platform Malaysia yang disokong, hantar pesanan anda ke alamat penerimaan kami di Miri, kemudian daftarkan butiran parsel anda dengan kami.",
+  "Personal Shopping": "Pembelian Bagi Pihak Anda",
+  "Send us a product link, screenshot or description. We check the details and provide a quotation for your approval before purchasing.": "Hantar kepada kami pautan produk, tangkapan skrin atau penerangan barang. Kami akan menyemaknya dan memberi sebut harga untuk persetujuan anda sebelum membeli.",
+  "Parcel Collection": "Pengambilan Parsel",
+  "Choose your preferred collection point in Telisai or Keramut. We will notify you through WhatsApp when your parcel is ready.": "Pilih tempat pengambilan di Telisai atau Keramut. Kami akan memaklumkan anda melalui WhatsApp apabila parsel anda sudah sedia.",
+  "Register Parcel Forwarding": "Daftar Penghantaran Parsel",
+  "Request Personal Shopping": "Mohon Khidmat Pembelian",
+  "Proposed Parcel Forwarding Charges": "Caj Penghantaran Parsel (Cadangan)",
+  "Prices are subject to review and confirmation.": "Harga masih tertakluk kepada semakan dan pengesahan.",
+  "Personal Shopping Service Fee": "Yuran Khidmat Pembelian",
+  "Item costs, currency conversion differences, delivery charges, customs duties, taxes and applicable clearance or permit charges are separate. Any applicable customs charges are the customer's responsibility. Oversized, special-handling and extended-storage charges will be quoted before confirmation.": "Harga barang, perbezaan kadar tukaran mata wang, caj penghantaran, duti kastam, cukai serta caj pelepasan atau permit (jika ada) adalah berasingan. Caj kastam, jika ada, ditanggung oleh pelanggan. Caj untuk parsel yang terlalu besar, pengendalian khas dan penyimpanan lebih lama akan dimaklumkan dalam sebut harga sebelum anda bersetuju.",
+  "Collection points": "Tempat pengambilan",
+  "Keramut collection point": "Tempat pengambilan Keramut",
+  "The Miri receiving address will be provided to registered customers once confirmed. Collection point details and hours are subject to confirmation.": "Alamat penerimaan di Miri akan diberikan kepada pelanggan berdaftar selepas disahkan. Butiran dan waktu pengambilan masih tertakluk kepada pengesahan.",
+  "Small parcel": "Parsel kecil",
+  "Accessories, small cosmetics, clothing": "Aksesori, kosmetik kecil, pakaian",
+  "Medium parcel": "Parsel sederhana",
+  "Shoes, small appliances": "Kasut, peralatan elektrik kecil",
+  "Large parcel": "Parsel besar",
+  "Oversized / heavy parcel": "Parsel terlalu besar / berat",
+  "Price provided by quotation": "Harga mengikut sebut harga",
+  "Item value up to BND 50": "Nilai barang sehingga BND 50",
+  "10% (minimum BND 3.00)": "10% (minimum BND 3.00)",
+  "BND 50.01 to BND 150": "BND 50.01 hingga BND 150",
+  "Above BND 150": "Melebihi BND 150",
+  "Special sourcing requests": "Permintaan carian barang khas",
+  "Quotation-based": "Mengikut sebut harga",
+  "Quotation": "Sebut harga",
+  "Find us in Telisai.": "Cari kami di Telisai.",
+  "All our businesses operate from Telisai Laundry.": "Semua perniagaan kami beroperasi di Telisai Laundry.",
+  "Open in Google Maps": "Buka di Google Maps",
+  "Tap to view the exact location": "Ketik untuk melihat lokasi tepat",
+  "View Location": "Lihat Lokasi",
+  "Get Directions": "Dapatkan Arah Jalan",
+  "We’re here to help.": "Kami sedia membantu.",
+  "Contact the relevant business for enquiries, orders and service information.": "Hubungi perniagaan yang berkaitan untuk pertanyaan, tempahan dan maklumat perkhidmatan.",
+  "Proposed collection hours: 8:00 AM–4:00 PM": "Waktu pengambilan (dicadangkan): 8:00 pagi hingga 4:00 petang",
+  "Proposed collection hours: 10:00 AM–10:00 PM": "Waktu pengambilan (dicadangkan): 10:00 pagi hingga 10:00 malam",
+  "Have a question?": "Ada pertanyaan?",
+  "Message us on WhatsApp and we’ll direct your enquiry to the right business.": "Hantar mesej kepada kami di WhatsApp. Kami akan menyalurkan pertanyaan anda kepada perniagaan yang berkaitan.",
+  "WhatsApp Us": "WhatsApp Kami",
+  "Email Us": "E-mel Kami",
+  "Add WhatsApp Number": "Tambah Nombor WhatsApp",
+  "For the latest opening hours, message us on WhatsApp.": "Untuk waktu operasi terkini, sila hantar mesej kepada kami di WhatsApp.",
+  "© <span id=\"year\"></span> Eratmenda Enterprise. All rights reserved.": "© <span id=\"year\"></span> Eratmenda Enterprise. Hak cipta terpelihara.",
+  "Laundry Enquiry": "Tanya Tentang Dobi",
+  "Ask About Menu": "Tanya Tentang Menu",
+  "Parcel Enquiry": "Tanya Tentang Parsel",
+  "Hello Eratmenda Enterprise, I would like to make an enquiry.": "Salam Eratmenda Enterprise, saya ingin membuat pertanyaan.",
+  "Hello Eratmenda Laundry, I would like to make an enquiry.": "Salam Eratmenda Laundry, saya ingin membuat pertanyaan tentang dobi.",
+  "Hello EM Fastfood, I would like to ask about your menu.": "Salam EM Fastfood, saya ingin bertanya tentang menu anda.",
+  "Hello EM Parcel Services, I would like to make a parcel enquiry.": "Salam EM Parcel Services, saya ingin bertanya tentang perkhidmatan parsel.",
+  "Opening hours: ": "Waktu operasi: ",
+  "🕒 Open ": "🕒 Dibuka ",
+  "To be confirmed": "Akan dimaklumkan",
+  "24 hours, 7 days a week (closed Fridays 12:00 PM – 2:00 PM)": "24 jam sehari, 7 hari seminggu (tutup pada hari Jumaat, 12:00 tengah hari hingga 2:00 petang)",
+  "8:00 AM – 4:00 PM": "8:00 pagi hingga 4:00 petang",
+  "Ready to get started?": "Sedia untuk bermula?",
+  "Tap a button below to open the Google Form. It only takes a few minutes to fill in.": "Tekan butang di bawah untuk membuka borang Google. Ia hanya mengambil masa beberapa minit.",
+  "Register your parcel so we can receive it and notify you when it is ready.": "Daftarkan parsel anda supaya kami dapat menerimanya dan memaklumkan anda apabila sudah sedia.",
+  "Tell us what you want to buy and we will send you a quotation before purchasing.": "Beritahu kami barang yang anda mahu beli dan kami akan beri sebut harga sebelum membeli.",
+  "Fill in form →": "Isi borang →",
+  "Parcel forms": "Borang parsel"
+ },
+ "pages": {
+  "en": {
+   "meta": {
+    "title": "Eratmenda Enterprise | Official Website",
+    "description": "Eratmenda Enterprise — laundry, food and cross-border parcel services in Brunei Darussalam.",
+    "themeColor": "#080a08",
+    "htmlLang": "en",
+    "logoAlt": "Eratmenda Enterprise"
+   },
+   "scopes": {
+    "header": {
+     "text": [
+      "ERATMENDA ENTERPRISE · BRUNEI DARUSSALAM",
+      "Laundry · Fastfood · Parcel Services",
+      "About",
+      "Businesses",
+      "Laundry",
+      "Fastfood",
+      "Parcel Services",
+      "Location",
+      "Contact",
+      "Contact Us",
+      "EN",
+      "BM"
+     ],
+     "links": [
+      {
+       "href": "#home",
+       "parts": []
+      },
+      {
+       "href": "#about",
+       "parts": [
+        "About"
+       ]
+      },
+      {
+       "href": "#businesses",
+       "parts": [
+        "Businesses"
+       ]
+      },
+      {
+       "href": "#laundry",
+       "parts": [
+        "Laundry"
+       ]
+      },
+      {
+       "href": "#fastfood",
+       "parts": [
+        "Fastfood"
+       ]
+      },
+      {
+       "href": "#parcel",
+       "parts": [
+        "Parcel Services"
+       ]
+      },
+      {
+       "href": "#location",
+       "parts": [
+        "Location"
+       ]
+      },
+      {
+       "href": "#contact",
+       "parts": [
+        "Contact"
+       ]
+      },
+      {
+       "href": "#contact",
+       "parts": [
+        "Contact Us"
+       ]
+      }
+     ],
+     "labels": [
+      "Eratmenda Enterprise — home",
+      "Eratmenda Enterprise",
+      "Language / Bahasa",
+      "English",
+      "Bahasa Melayu",
+      "Open menu"
+     ]
+    },
+    "footer": {
+     "text": [
+      "ERATMENDA ENTERPRISE",
+      "Brunei Darussalam",
+      "2026",
+      "Eratmenda Enterprise. All rights reserved."
+     ],
+     "links": [],
+     "labels": []
+    },
+    "home": {
+     "text": [
+      "Your everyday stop in Telisai",
+      "Wash. Eat. Collect.",
+      "All in one stop.",
+      "Self-service laundry open 24/7, meals from EM Fastfood and parcel forwarding from Malaysia — all at one address in Telisai, Brunei.",
+      "See What We Offer",
+      "Get in Touch",
+      "Opening hours",
+      "Eratmenda Laundry",
+      "24 hours, 7 days a week (closed Fridays 12:00 PM – 2:00 PM)",
+      "EM Fastfood",
+      "8:00 AM – 4:00 PM",
+      "EM Parcel Services",
+      "Collect in Telisai or Keramut",
+      "Parcel forms",
+      "Parcel Collection",
+      "Personal Shopping",
+      "Find us in Telisai →"
+     ],
+     "links": [
+      {
+       "href": "#businesses",
+       "parts": [
+        "See What We Offer"
+       ]
+      },
+      {
+       "href": "#contact",
+       "parts": [
+        "Get in Touch"
+       ]
+      },
+      {
+       "href": "#laundry",
+       "parts": [
+        "Eratmenda Laundry",
+        "24 hours, 7 days a week (closed Fridays 12:00 PM – 2:00 PM)"
+       ]
+      },
+      {
+       "href": "#fastfood",
+       "parts": [
+        "EM Fastfood",
+        "8:00 AM – 4:00 PM"
+       ]
+      },
+      {
+       "href": "#parcel",
+       "parts": [
+        "EM Parcel Services",
+        "Collect in Telisai or Keramut"
+       ]
+      },
+      {
+       "href": "https://forms.gle/H4xcTHTJk55A99XMA",
+       "parts": [
+        "Parcel Collection"
+       ]
+      },
+      {
+       "href": "https://forms.gle/FPvkjH4h3uGfHaPE9",
+       "parts": [
+        "Personal Shopping"
+       ]
+      },
+      {
+       "href": "#location",
+       "parts": [
+        "Find us in Telisai →"
+       ]
+      }
+     ],
+     "labels": [
+      "Opening hours"
+     ]
+    },
+    "about": {
+     "text": [
+      "About Us",
+      "Laundry, food and parcels under one roof.",
+      "Eratmenda Enterprise brings three everyday services together at one address in Telisai: a self-service laundry open 24/7 (closed Fridays 12:00 PM – 2:00 PM), EM Fastfood serving rice dishes, noodles, burgers and drinks from 8:00 AM to 4:00 PM, and EM Parcel Services for parcel forwarding and personal shopping from Malaysia."
+     ],
+     "links": [],
+     "labels": []
+    },
+    "businesses": {
+     "text": [
+      "What We Do",
+      "Our Businesses",
+      "Explore the services offered by Eratmenda Enterprise.",
+      "01 · Laundry",
+      "Eratmenda Laundry",
+      "Convenient self-service washing and drying with clear, straightforward pricing.",
+      "View laundry prices →",
+      "02 · Food",
+      "EM Fastfood",
+      "Browse our nasi katok, nasi penyet, burgers, lok lok and drinks menu.",
+      "View food menu →",
+      "03 · Online Shopping",
+      "EM Parcel Services",
+      "Parcel forwarding, personal shopping assistance and local parcel collection.",
+      "Explore parcel services →"
+     ],
+     "links": [
+      {
+       "href": "#laundry",
+       "parts": [
+        "View laundry prices →"
+       ]
+      },
+      {
+       "href": "#fastfood",
+       "parts": [
+        "View food menu →"
+       ]
+      },
+      {
+       "href": "#parcel",
+       "parts": [
+        "Explore parcel services →"
+       ]
+      }
+     ],
+     "labels": [
+      "Washing machine and dryer",
+      "Burger and fries",
+      "Parcel boxes"
+     ]
+    },
+    "laundry": {
+     "text": [
+      "01 · Eratmenda Laundry",
+      "Wash. Dry. Done.",
+      "Check our self-service laundry prices below.",
+      "Open 24 hours, 7 days a week (closed Fridays 12:00 PM – 2:00 PM)",
+      "Machine availability may vary. Please confirm at the shop.",
+      "Laundry Enquiry"
+     ],
+     "links": [
+      {
+       "href": "https://wa.me/6737441905?text=Hello%20Eratmenda%20Laundry%2C%20I%20would%20like%20to%20make%20an%20enquiry.",
+       "parts": [
+        "Laundry Enquiry"
+       ]
+      }
+     ],
+     "labels": []
+    },
+    "fastfood": {
+     "text": [
+      "02 · EM Fastfood",
+      "Good food, made for every craving.",
+      "Browse our menu. All prices are in Brunei Dollars (BND) and shown clearly on every item.",
+      "Open 8:00 AM – 4:00 PM",
+      "Menu availability may vary. Please contact EM Fastfood to confirm current availability and prices.",
+      "Ask About Menu"
+     ],
+     "links": [
+      {
+       "href": "https://wa.me/6737441905?text=Hello%20EM%20Fastfood%2C%20I%20would%20like%20to%20ask%20about%20your%20menu.",
+       "parts": [
+        "Ask About Menu"
+       ]
+      }
+     ],
+     "labels": [
+      "Search menu",
+      "Search the menu…"
+     ]
+    },
+    "parcel": {
+     "text": [
+      "03 · EM Parcel Services",
+      "Shop in Malaysia. Collect in Brunei.",
+      "We help customers access Malaysian online shopping through parcel forwarding and personal shopping assistance.",
+      "Ready to get started?",
+      "Tap a button below to open the Google Form. It only takes a few minutes to fill in.",
+      "Parcel Collection",
+      "Register your parcel so we can receive it and notify you when it is ready.",
+      "Fill in form →",
+      "Personal Shopping",
+      "Tell us what you want to buy and we will send you a quotation before purchasing.",
+      "01",
+      "Parcel Forwarding",
+      "Shop independently on supported Malaysian platforms, send your order to the designated Miri receiving address, then register your parcel details with us.",
+      "02",
+      "Send us a product link, screenshot or description. We check the details and provide a quotation for your approval before purchasing.",
+      "03",
+      "Choose your preferred collection point in Telisai or Keramut. We will notify you through WhatsApp when your parcel is ready.",
+      "Proposed Parcel Forwarding Charges",
+      "Prices are subject to review and confirmation.",
+      "Personal Shopping Service Fee",
+      "Item costs, currency conversion differences, delivery charges, customs duties, taxes and applicable clearance or permit charges are separate. Any applicable customs charges are the customer's responsibility. Oversized, special-handling and extended-storage charges will be quoted before confirmation.",
+      "Collection points",
+      "Telisai",
+      "Telisai Laundry",
+      "Proposed collection hours: 8:00 AM–4:00 PM",
+      "Keramut",
+      "Keramut collection point",
+      "Proposed collection hours: 10:00 AM–10:00 PM",
+      "The Miri receiving address will be provided to registered customers once confirmed. Collection point details and hours are subject to confirmation.",
+      "Parcel Enquiry"
+     ],
+     "links": [
+      {
+       "href": "https://forms.gle/H4xcTHTJk55A99XMA",
+       "parts": [
+        "Parcel Collection",
+        "Register your parcel so we can receive it and notify you when it is ready.",
+        "Fill in form →"
+       ]
+      },
+      {
+       "href": "https://forms.gle/FPvkjH4h3uGfHaPE9",
+       "parts": [
+        "Personal Shopping",
+        "Tell us what you want to buy and we will send you a quotation before purchasing.",
+        "Fill in form →"
+       ]
+      },
+      {
+       "href": "https://wa.me/6737441905?text=Hello%20EM%20Parcel%20Services%2C%20I%20would%20like%20to%20make%20a%20parcel%20enquiry.",
+       "parts": [
+        "Parcel Enquiry"
+       ]
+      }
+     ],
+     "labels": []
+    },
+    "location": {
+     "text": [
+      "Location",
+      "Find us in Telisai.",
+      "All our businesses operate from Telisai Laundry.",
+      "Open in Google Maps",
+      "Tap to view the exact location",
+      "ERATMENDA ENTERPRISE",
+      "NO. 2, SPG.1535, KG TELISAI, TUTONG, TC1145. NEGARA BRUNEI DARUSSALAM.",
+      "+673 744 1905",
+      "View Location",
+      "Get Directions"
+     ],
+     "links": [
+      {
+       "href": "https://share.google/bZEkmE9E13l6KVWZS",
+       "parts": [
+        "Open in Google Maps",
+        "Tap to view the exact location"
+       ]
+      },
+      {
+       "href": "tel:+6737441905",
+       "parts": [
+        "+673 744 1905"
+       ]
+      },
+      {
+       "href": "https://share.google/bZEkmE9E13l6KVWZS",
+       "parts": [
+        "View Location"
+       ]
+      },
+      {
+       "href": "https://share.google/bZEkmE9E13l6KVWZS",
+       "parts": [
+        "Get Directions"
+       ]
+      }
+     ],
+     "labels": []
+    },
+    "contact": {
+     "text": [
+      "Get in Touch",
+      "We’re here to help.",
+      "Contact the relevant business for enquiries, orders and service information.",
+      "Eratmenda Laundry",
+      "NO. 2, SPG.1535, KG TELISAI, TUTONG, TC1145. NEGARA BRUNEI DARUSSALAM.",
+      "Opening hours: 24 hours, 7 days a week (closed Fridays 12:00 PM – 2:00 PM)",
+      "+673 744 1905",
+      "EM Fastfood",
+      "Opening hours: 8:00 AM – 4:00 PM",
+      "EM Parcel Services — Telisai",
+      "Proposed collection hours: 8:00 AM–4:00 PM",
+      "EM Parcel Services — Keramut",
+      "To be confirmed",
+      "Proposed collection hours: 10:00 AM–10:00 PM",
+      "Have a question?",
+      "Message us on WhatsApp and we’ll direct your enquiry to the right business.",
+      "WhatsApp Us",
+      "Email Us",
+      "For the latest opening hours, message us on WhatsApp."
+     ],
+     "links": [
+      {
+       "href": "tel:+6737441905",
+       "parts": [
+        "+673 744 1905"
+       ]
+      },
+      {
+       "href": "tel:+6737441905",
+       "parts": [
+        "+673 744 1905"
+       ]
+      },
+      {
+       "href": "https://wa.me/6737441905?text=Hello%20Eratmenda%20Enterprise%2C%20I%20would%20like%20to%20make%20an%20enquiry.",
+       "parts": [
+        "WhatsApp Us"
+       ]
+      },
+      {
+       "href": "mailto:EratmendaEnterprise@gmail.com",
+       "parts": [
+        "Email Us"
+       ]
+      }
+     ],
+     "labels": []
+    }
+   },
+   "structured": {
+    "filters": [
+     "Nasi Katok",
+     "Nasi Penyet",
+     "Lamb",
+     "Noodles",
+     "Burger",
+     "Snacks",
+     "Drinks",
+     "All"
+    ],
+    "selected": "Nasi Katok",
+    "notes": {
+     "Nasi Katok": [
+      "Sambal Options Sambal Biasa · Sambal Pusu Lava · Sambal Penyet · Sambal Geprek · Sambal Sotong"
+     ],
+     "Nasi Penyet": [],
+     "Lamb": [],
+     "Noodles": [],
+     "Burger": [
+      "Combo Burger Every combo burger comes with 1 free fruits syrup drink. Add on a Pop Ice for BND 0.50."
+     ],
+     "Snacks": [],
+     "Drinks": [],
+     "All": []
+    },
+    "menu": [
+     {
+      "name": "Nasi Katok Ayam",
+      "desc": "Nasi Katok",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Katok Udang",
+      "desc": "Nasi Katok",
+      "price": "BND 2.00",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Katok Kambing",
+      "desc": "Nasi Katok",
+      "price": "BND 3.00",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Katok Sambal Sotong + Ayam",
+      "desc": "Nasi Katok",
+      "price": "BND 2.50",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Katok Tenggiri Goreng",
+      "desc": "Nasi Katok",
+      "price": "BND 2.00",
+      "badge": ""
+     },
+     {
+      "name": "Tongkeng Goreng",
+      "desc": "Nasi Katok · 4 pcs",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Ayam Penyet",
+      "desc": "Nasi Penyet",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Udang Penyet",
+      "desc": "Nasi Penyet",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Keli Penyet",
+      "desc": "Nasi Penyet",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Penyet Kambing",
+      "desc": "Nasi Penyet",
+      "price": "Price to be confirmed",
+      "badge": ""
+     },
+     {
+      "name": "Lamb & Rice",
+      "desc": "Lamb",
+      "price": "BND 3.00",
+      "badge": ""
+     },
+     {
+      "name": "Lamb & Indomee",
+      "desc": "Lamb",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Lamb & Fries",
+      "desc": "Lamb",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Kuey Teow Ayam",
+      "desc": "Noodles",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Kuey Teow Daging",
+      "desc": "Noodles",
+      "price": "BND 4.00",
+      "badge": ""
+     },
+     {
+      "name": "Kuey Teow Seafood",
+      "desc": "Noodles",
+      "price": "BND 5.00",
+      "badge": ""
+     },
+     {
+      "name": "Mee Goreng Ayam",
+      "desc": "Noodles",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Mee Goreng Daging",
+      "desc": "Noodles",
+      "price": "BND 4.00",
+      "badge": ""
+     },
+     {
+      "name": "Mee Goreng Seafood",
+      "desc": "Noodles",
+      "price": "BND 5.00",
+      "badge": ""
+     },
+     {
+      "name": "Indomee Penyet",
+      "desc": "Noodles",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "EM Chicken Crispy Burger",
+      "desc": "Burger",
+      "price": "BND 2.50",
+      "badge": ""
+     },
+     {
+      "name": "EM Lamb Burger",
+      "desc": "Burger",
+      "price": "BND 2.50",
+      "badge": ""
+     },
+     {
+      "name": "EM Beef Burger",
+      "desc": "Burger",
+      "price": "BND 3.00",
+      "badge": ""
+     },
+     {
+      "name": "Chicken Crispy Burger + Fries (Combo)",
+      "desc": "Burger · Includes 1 free fruits syrup drink",
+      "price": "BND 4.00",
+      "badge": ""
+     },
+     {
+      "name": "Lamb Burger + Fries (Combo)",
+      "desc": "Burger · Includes 1 free fruits syrup drink",
+      "price": "BND 4.00",
+      "badge": ""
+     },
+     {
+      "name": "Beef Burger + Fries (Combo)",
+      "desc": "Burger · Includes 1 free fruits syrup drink",
+      "price": "BND 5.00",
+      "badge": ""
+     },
+     {
+      "name": "French Fries",
+      "desc": "Snacks",
+      "price": "BND 1.50",
+      "badge": ""
+     },
+     {
+      "name": "French Fries Double Cheezy",
+      "desc": "Snacks",
+      "price": "BND 2.50",
+      "badge": ""
+     },
+     {
+      "name": "Papa John",
+      "desc": "Snacks",
+      "price": "BND 2.50",
+      "badge": ""
+     },
+     {
+      "name": "Chicken Nuggets",
+      "desc": "Snacks",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Chicken Sausage",
+      "desc": "Snacks",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Lok Lok",
+      "desc": "Snacks · Tomyam soup",
+      "price": "BND 1.00 per stick",
+      "badge": ""
+     },
+     {
+      "name": "Sambal Sotong with Spicy Chili Oil",
+      "desc": "Snacks",
+      "price": "BND 3.00 100g",
+      "badge": "Unavailable"
+     },
+     {
+      "name": "Sambal Sotong with Spicy Chili Oil",
+      "desc": "Snacks",
+      "price": "BND 5.00 200g",
+      "badge": "Unavailable"
+     },
+     {
+      "name": "Pop Ice",
+      "desc": "Drinks",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Oreo Milk Blended",
+      "desc": "Drinks",
+      "price": "BND 2.00",
+      "badge": ""
+     },
+     {
+      "name": "Iced KitKat Blended",
+      "desc": "Drinks",
+      "price": "BND 2.00",
+      "badge": ""
+     },
+     {
+      "name": "Iced Milo Blended",
+      "desc": "Drinks",
+      "price": "BND 1.80",
+      "badge": ""
+     },
+     {
+      "name": "Hot / Cold Drink",
+      "desc": "Drinks · Honey Lemon, Horlicks, Kopi 'O', Lemon Tea, Milo, Nescafe, Teh Tarik, Teh 'O'",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Add On Pop Ice (with Combo)",
+      "desc": "Drinks",
+      "price": "BND 0.50",
+      "badge": ""
+     },
+     {
+      "name": "Softdrink / Mineral Water",
+      "desc": "Drinks",
+      "price": "Price to be confirmed",
+      "badge": ""
+     }
+    ],
+    "washer": [
+     [
+      "Size",
+      "Cool",
+      "Warm",
+      "Hot"
+     ],
+     [
+      "14kg",
+      "$3.00",
+      "$4.00",
+      "$5.00"
+     ],
+     [
+      "28kg",
+      "$5.00",
+      "$6.00",
+      "$7.00"
+     ]
+    ],
+    "dryer": [
+     [
+      "Size",
+      "Time",
+      "Price"
+     ],
+     [
+      "14kg",
+      "25 minutes",
+      "$2.00"
+     ],
+     [
+      "Additional time (6 min)",
+      "+$1.00"
+     ],
+     [
+      "20kg",
+      "25 minutes",
+      "$3.00"
+     ],
+     [
+      "Additional time (6 min)",
+      "+$1.00"
+     ]
+    ],
+    "laundryHeads": [
+     "Washer Mesin Basuh",
+     "Dryer Mesin Pengering"
+    ],
+    "laundryFoot": [
+     "Detergent, sanitizer and softener are included FREE with every wash.",
+     "All prices are in Brunei Dollars (BND)."
+    ],
+    "parcel": [
+     [
+      "Small parcelAccessories, small cosmetics, clothing",
+      "BND 3.00"
+     ],
+     [
+      "Medium parcelShoes, small appliances",
+      "BND 5.00"
+     ],
+     [
+      "Large parcel",
+      "BND 8.00"
+     ],
+     [
+      "Oversized / heavy parcelPrice provided by quotation",
+      "Quotation"
+     ]
+    ],
+    "shopping": [
+     [
+      "Item value up to BND 50",
+      "10% (minimum BND 3.00)"
+     ],
+     [
+      "BND 50.01 to BND 150",
+      "7%"
+     ],
+     [
+      "Above BND 150",
+      "5%"
+     ],
+     [
+      "Special sourcing requests",
+      "Quotation-based"
+     ]
+    ]
+   }
+  },
+  "ms": {
+   "meta": {
+    "title": "Eratmenda Enterprise | Laman Web Rasmi",
+    "description": "Eratmenda Enterprise — dobi layan diri, makanan dan penghantaran parsel dari Malaysia di Telisai, Brunei Darussalam.",
+    "themeColor": "#080a08",
+    "htmlLang": "ms",
+    "logoAlt": "Eratmenda Enterprise"
+   },
+   "scopes": {
+    "header": {
+     "text": [
+      "ERATMENDA ENTERPRISE · BRUNEI DARUSSALAM",
+      "Dobi · Makanan · Parsel",
+      "Tentang Kami",
+      "Perniagaan",
+      "Dobi",
+      "Makanan",
+      "Parsel",
+      "Lokasi",
+      "Hubungi",
+      "Hubungi Kami",
+      "EN",
+      "BM"
+     ],
+     "links": [
+      {
+       "href": "#home",
+       "parts": []
+      },
+      {
+       "href": "#about",
+       "parts": [
+        "Tentang Kami"
+       ]
+      },
+      {
+       "href": "#businesses",
+       "parts": [
+        "Perniagaan"
+       ]
+      },
+      {
+       "href": "#laundry",
+       "parts": [
+        "Dobi"
+       ]
+      },
+      {
+       "href": "#fastfood",
+       "parts": [
+        "Makanan"
+       ]
+      },
+      {
+       "href": "#parcel",
+       "parts": [
+        "Parsel"
+       ]
+      },
+      {
+       "href": "#location",
+       "parts": [
+        "Lokasi"
+       ]
+      },
+      {
+       "href": "#contact",
+       "parts": [
+        "Hubungi"
+       ]
+      },
+      {
+       "href": "#contact",
+       "parts": [
+        "Hubungi Kami"
+       ]
+      }
+     ],
+     "labels": [
+      "Eratmenda Enterprise — home",
+      "Eratmenda Enterprise",
+      "Language / Bahasa",
+      "English",
+      "Bahasa Melayu",
+      "Buka menu"
+     ]
+    },
+    "footer": {
+     "text": [
+      "ERATMENDA ENTERPRISE",
+      "Brunei Darussalam",
+      "2026",
+      "Eratmenda Enterprise. All rights reserved."
+     ],
+     "links": [],
+     "labels": []
+    },
+    "home": {
+     "text": [
+      "Untuk keperluan harian anda di Telisai",
+      "Cuci. Makan. Ambil.",
+      "Semua di satu tempat.",
+      "Dobi layan diri dibuka 24 jam, makanan dari EM Fastfood dan penghantaran parsel dari Malaysia — semuanya di satu alamat di Telisai, Brunei.",
+      "Lihat Perkhidmatan Kami",
+      "Hubungi Kami",
+      "Waktu operasi",
+      "Eratmenda Laundry",
+      "24 jam sehari, 7 hari seminggu (tutup pada hari Jumaat, 12:00 tengah hari hingga 2:00 petang)",
+      "EM Fastfood",
+      "8:00 pagi hingga 4:00 petang",
+      "EM Parcel Services",
+      "Ambil di Telisai atau Keramut",
+      "Borang parsel",
+      "Pengambilan Parsel",
+      "Pembelian Bagi Pihak Anda",
+      "Cari kami di Telisai →"
+     ],
+     "links": [
+      {
+       "href": "#businesses",
+       "parts": [
+        "Lihat Perkhidmatan Kami"
+       ]
+      },
+      {
+       "href": "#contact",
+       "parts": [
+        "Hubungi Kami"
+       ]
+      },
+      {
+       "href": "#laundry",
+       "parts": [
+        "Eratmenda Laundry",
+        "24 jam sehari, 7 hari seminggu (tutup pada hari Jumaat, 12:00 tengah hari hingga 2:00 petang)"
+       ]
+      },
+      {
+       "href": "#fastfood",
+       "parts": [
+        "EM Fastfood",
+        "8:00 pagi hingga 4:00 petang"
+       ]
+      },
+      {
+       "href": "#parcel",
+       "parts": [
+        "EM Parcel Services",
+        "Ambil di Telisai atau Keramut"
+       ]
+      },
+      {
+       "href": "https://forms.gle/H4xcTHTJk55A99XMA",
+       "parts": [
+        "Pengambilan Parsel"
+       ]
+      },
+      {
+       "href": "https://forms.gle/FPvkjH4h3uGfHaPE9",
+       "parts": [
+        "Pembelian Bagi Pihak Anda"
+       ]
+      },
+      {
+       "href": "#location",
+       "parts": [
+        "Cari kami di Telisai →"
+       ]
+      }
+     ],
+     "labels": [
+      "Opening hours"
+     ]
+    },
+    "about": {
+     "text": [
+      "Tentang Kami",
+      "Dobi, makanan dan parsel di bawah satu bumbung.",
+      "Eratmenda Enterprise menyediakan tiga perkhidmatan harian di satu alamat di Telisai. Dobi layan diri kami dibuka 24 jam sehari, 7 hari seminggu (tutup pada hari Jumaat, 12:00 tengah hari hingga 2:00 petang). EM Fastfood menjual hidangan nasi, mi, burger dan minuman dari 8:00 pagi hingga 4:00 petang. EM Parcel Services pula membantu anda menghantar parsel dan membeli barang dari Malaysia."
+     ],
+     "links": [],
+     "labels": []
+    },
+    "businesses": {
+     "text": [
+      "Apa Yang Kami Tawarkan",
+      "Perniagaan Kami",
+      "Kenali perkhidmatan yang ditawarkan oleh Eratmenda Enterprise.",
+      "01 · Dobi",
+      "Eratmenda Laundry",
+      "Basuh dan keringkan pakaian sendiri dengan mudah, pada harga yang jelas.",
+      "Lihat harga dobi →",
+      "02 · Makanan",
+      "EM Fastfood",
+      "Lihat menu nasi katok, nasi penyet, burger, lok lok dan minuman kami.",
+      "Lihat menu makanan →",
+      "03 · Beli-belah Dalam Talian",
+      "EM Parcel Services",
+      "Penghantaran parsel dari Malaysia, bantuan membeli barang untuk anda, dan pengambilan parsel berdekatan.",
+      "Lihat perkhidmatan parsel →"
+     ],
+     "links": [
+      {
+       "href": "#laundry",
+       "parts": [
+        "Lihat harga dobi →"
+       ]
+      },
+      {
+       "href": "#fastfood",
+       "parts": [
+        "Lihat menu makanan →"
+       ]
+      },
+      {
+       "href": "#parcel",
+       "parts": [
+        "Lihat perkhidmatan parsel →"
+       ]
+      }
+     ],
+     "labels": [
+      "Washing machine and dryer",
+      "Burger and fries",
+      "Parcel boxes"
+     ]
+    },
+    "laundry": {
+     "text": [
+      "01 · Eratmenda Laundry",
+      "Basuh. Keringkan. Siap.",
+      "Lihat harga dobi layan diri kami di bawah.",
+      "Dibuka 24 jam sehari, 7 hari seminggu (tutup pada hari Jumaat, 12:00 tengah hari hingga 2:00 petang)",
+      "Mesin mungkin tidak sentiasa tersedia. Sila semak di kedai.",
+      "Tanya Tentang Dobi"
+     ],
+     "links": [
+      {
+       "href": "https://wa.me/6737441905?text=Salam%20Eratmenda%20Laundry%2C%20saya%20ingin%20membuat%20pertanyaan%20tentang%20dobi.",
+       "parts": [
+        "Tanya Tentang Dobi"
+       ]
+      }
+     ],
+     "labels": []
+    },
+    "fastfood": {
+     "text": [
+      "02 · EM Fastfood",
+      "Makanan sedap untuk setiap selera.",
+      "Lihat menu kami. Semua harga dalam Dolar Brunei (BND) dan dinyatakan pada setiap item.",
+      "Dibuka 8:00 pagi hingga 4:00 petang",
+      "Menu yang tersedia mungkin berbeza. Sila hubungi EM Fastfood untuk menyemak menu dan harga terkini.",
+      "Tanya Tentang Menu"
+     ],
+     "links": [
+      {
+       "href": "https://wa.me/6737441905?text=Salam%20EM%20Fastfood%2C%20saya%20ingin%20bertanya%20tentang%20menu%20anda.",
+       "parts": [
+        "Tanya Tentang Menu"
+       ]
+      }
+     ],
+     "labels": [
+      "Search menu",
+      "Cari dalam menu…"
+     ]
+    },
+    "parcel": {
+     "text": [
+      "03 · EM Parcel Services",
+      "Beli di Malaysia. Ambil di Brunei.",
+      "Kami membantu anda membeli barang dari kedai dalam talian Malaysia, melalui penghantaran parsel dan khidmat membeli bagi pihak anda.",
+      "Sedia untuk bermula?",
+      "Tekan butang di bawah untuk membuka borang Google. Ia hanya mengambil masa beberapa minit.",
+      "Pengambilan Parsel",
+      "Daftarkan parsel anda supaya kami dapat menerimanya dan memaklumkan anda apabila sudah sedia.",
+      "Isi borang →",
+      "Pembelian Bagi Pihak Anda",
+      "Beritahu kami barang yang anda mahu beli dan kami akan beri sebut harga sebelum membeli.",
+      "01",
+      "Penghantaran Parsel",
+      "Beli sendiri di platform Malaysia yang disokong, hantar pesanan anda ke alamat penerimaan kami di Miri, kemudian daftarkan butiran parsel anda dengan kami.",
+      "02",
+      "Hantar kepada kami pautan produk, tangkapan skrin atau penerangan barang. Kami akan menyemaknya dan memberi sebut harga untuk persetujuan anda sebelum membeli.",
+      "03",
+      "Pilih tempat pengambilan di Telisai atau Keramut. Kami akan memaklumkan anda melalui WhatsApp apabila parsel anda sudah sedia.",
+      "Caj Penghantaran Parsel (Cadangan)",
+      "Harga masih tertakluk kepada semakan dan pengesahan.",
+      "Yuran Khidmat Pembelian",
+      "Harga barang, perbezaan kadar tukaran mata wang, caj penghantaran, duti kastam, cukai serta caj pelepasan atau permit (jika ada) adalah berasingan. Caj kastam, jika ada, ditanggung oleh pelanggan. Caj untuk parsel yang terlalu besar, pengendalian khas dan penyimpanan lebih lama akan dimaklumkan dalam sebut harga sebelum anda bersetuju.",
+      "Tempat pengambilan",
+      "Telisai",
+      "Telisai Laundry",
+      "Waktu pengambilan (dicadangkan): 8:00 pagi hingga 4:00 petang",
+      "Keramut",
+      "Tempat pengambilan Keramut",
+      "Waktu pengambilan (dicadangkan): 10:00 pagi hingga 10:00 malam",
+      "Alamat penerimaan di Miri akan diberikan kepada pelanggan berdaftar selepas disahkan. Butiran dan waktu pengambilan masih tertakluk kepada pengesahan.",
+      "Tanya Tentang Parsel"
+     ],
+     "links": [
+      {
+       "href": "https://forms.gle/H4xcTHTJk55A99XMA",
+       "parts": [
+        "Pengambilan Parsel",
+        "Daftarkan parsel anda supaya kami dapat menerimanya dan memaklumkan anda apabila sudah sedia.",
+        "Isi borang →"
+       ]
+      },
+      {
+       "href": "https://forms.gle/FPvkjH4h3uGfHaPE9",
+       "parts": [
+        "Pembelian Bagi Pihak Anda",
+        "Beritahu kami barang yang anda mahu beli dan kami akan beri sebut harga sebelum membeli.",
+        "Isi borang →"
+       ]
+      },
+      {
+       "href": "https://wa.me/6737441905?text=Salam%20EM%20Parcel%20Services%2C%20saya%20ingin%20bertanya%20tentang%20perkhidmatan%20parsel.",
+       "parts": [
+        "Tanya Tentang Parsel"
+       ]
+      }
+     ],
+     "labels": []
+    },
+    "location": {
+     "text": [
+      "Lokasi",
+      "Cari kami di Telisai.",
+      "Semua perniagaan kami beroperasi di Telisai Laundry.",
+      "Buka di Google Maps",
+      "Ketik untuk melihat lokasi tepat",
+      "ERATMENDA ENTERPRISE",
+      "NO. 2, SPG.1535, KG TELISAI, TUTONG, TC1145. NEGARA BRUNEI DARUSSALAM.",
+      "+673 744 1905",
+      "Lihat Lokasi",
+      "Dapatkan Arah Jalan"
+     ],
+     "links": [
+      {
+       "href": "https://share.google/bZEkmE9E13l6KVWZS",
+       "parts": [
+        "Buka di Google Maps",
+        "Ketik untuk melihat lokasi tepat"
+       ]
+      },
+      {
+       "href": "tel:+6737441905",
+       "parts": [
+        "+673 744 1905"
+       ]
+      },
+      {
+       "href": "https://share.google/bZEkmE9E13l6KVWZS",
+       "parts": [
+        "Lihat Lokasi"
+       ]
+      },
+      {
+       "href": "https://share.google/bZEkmE9E13l6KVWZS",
+       "parts": [
+        "Dapatkan Arah Jalan"
+       ]
+      }
+     ],
+     "labels": []
+    },
+    "contact": {
+     "text": [
+      "Hubungi Kami",
+      "Kami sedia membantu.",
+      "Hubungi perniagaan yang berkaitan untuk pertanyaan, tempahan dan maklumat perkhidmatan.",
+      "Eratmenda Laundry",
+      "NO. 2, SPG.1535, KG TELISAI, TUTONG, TC1145. NEGARA BRUNEI DARUSSALAM.",
+      "Waktu operasi: 24 jam sehari, 7 hari seminggu (tutup pada hari Jumaat, 12:00 tengah hari hingga 2:00 petang)",
+      "+673 744 1905",
+      "EM Fastfood",
+      "Waktu operasi: 8:00 pagi hingga 4:00 petang",
+      "EM Parcel Services — Telisai",
+      "Waktu pengambilan (dicadangkan): 8:00 pagi hingga 4:00 petang",
+      "EM Parcel Services — Keramut",
+      "Akan dimaklumkan",
+      "Waktu pengambilan (dicadangkan): 10:00 pagi hingga 10:00 malam",
+      "Ada pertanyaan?",
+      "Hantar mesej kepada kami di WhatsApp. Kami akan menyalurkan pertanyaan anda kepada perniagaan yang berkaitan.",
+      "WhatsApp Kami",
+      "E-mel Kami",
+      "Untuk waktu operasi terkini, sila hantar mesej kepada kami di WhatsApp."
+     ],
+     "links": [
+      {
+       "href": "tel:+6737441905",
+       "parts": [
+        "+673 744 1905"
+       ]
+      },
+      {
+       "href": "tel:+6737441905",
+       "parts": [
+        "+673 744 1905"
+       ]
+      },
+      {
+       "href": "https://wa.me/6737441905?text=Salam%20Eratmenda%20Enterprise%2C%20saya%20ingin%20membuat%20pertanyaan.",
+       "parts": [
+        "WhatsApp Kami"
+       ]
+      },
+      {
+       "href": "mailto:EratmendaEnterprise@gmail.com",
+       "parts": [
+        "E-mel Kami"
+       ]
+      }
+     ],
+     "labels": []
+    }
+   },
+   "structured": {
+    "filters": [
+     "Nasi Katok",
+     "Nasi Penyet",
+     "Kambing",
+     "Mi",
+     "Burger",
+     "Snek",
+     "Minuman",
+     "Semua"
+    ],
+    "selected": "Nasi Katok",
+    "notes": {
+     "Nasi Katok": [
+      "Pilihan Sambal Sambal Biasa · Sambal Pusu Lava · Sambal Penyet · Sambal Geprek · Sambal Sotong"
+     ],
+     "Nasi Penyet": [],
+     "Lamb": [],
+     "Noodles": [],
+     "Burger": [
+      "Combo Burger Setiap burger combo disertakan 1 minuman sirap buah percuma. Anda boleh menambah Pop Ice dengan BND 0.50."
+     ],
+     "Snacks": [],
+     "Drinks": [],
+     "All": []
+    },
+    "menu": [
+     {
+      "name": "Nasi Katok Ayam",
+      "desc": "Nasi Katok",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Katok Udang",
+      "desc": "Nasi Katok",
+      "price": "BND 2.00",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Katok Kambing",
+      "desc": "Nasi Katok",
+      "price": "BND 3.00",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Katok Sambal Sotong + Ayam",
+      "desc": "Nasi Katok",
+      "price": "BND 2.50",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Katok Tenggiri Goreng",
+      "desc": "Nasi Katok",
+      "price": "BND 2.00",
+      "badge": ""
+     },
+     {
+      "name": "Tongkeng Goreng",
+      "desc": "Nasi Katok · 4 keping",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Ayam Penyet",
+      "desc": "Nasi Penyet",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Udang Penyet",
+      "desc": "Nasi Penyet",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Keli Penyet",
+      "desc": "Nasi Penyet",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Nasi Penyet Kambing",
+      "desc": "Nasi Penyet",
+      "price": "Harga akan dimaklumkan",
+      "badge": ""
+     },
+     {
+      "name": "Kambing & Nasi",
+      "desc": "Kambing",
+      "price": "BND 3.00",
+      "badge": ""
+     },
+     {
+      "name": "Kambing & Indomee",
+      "desc": "Kambing",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Kambing & Kentang Goreng",
+      "desc": "Kambing",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Kuey Teow Ayam",
+      "desc": "Mi",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Kuey Teow Daging",
+      "desc": "Mi",
+      "price": "BND 4.00",
+      "badge": ""
+     },
+     {
+      "name": "Kuey Teow Seafood",
+      "desc": "Mi",
+      "price": "BND 5.00",
+      "badge": ""
+     },
+     {
+      "name": "Mee Goreng Ayam",
+      "desc": "Mi",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "Mee Goreng Daging",
+      "desc": "Mi",
+      "price": "BND 4.00",
+      "badge": ""
+     },
+     {
+      "name": "Mee Goreng Seafood",
+      "desc": "Mi",
+      "price": "BND 5.00",
+      "badge": ""
+     },
+     {
+      "name": "Indomee Penyet",
+      "desc": "Mi",
+      "price": "BND 3.50",
+      "badge": ""
+     },
+     {
+      "name": "EM Chicken Crispy Burger",
+      "desc": "Burger",
+      "price": "BND 2.50",
+      "badge": ""
+     },
+     {
+      "name": "EM Lamb Burger",
+      "desc": "Burger",
+      "price": "BND 2.50",
+      "badge": ""
+     },
+     {
+      "name": "EM Beef Burger",
+      "desc": "Burger",
+      "price": "BND 3.00",
+      "badge": ""
+     },
+     {
+      "name": "Chicken Crispy Burger + Fries (Combo)",
+      "desc": "Burger · Termasuk 1 minuman sirap buah percuma",
+      "price": "BND 4.00",
+      "badge": ""
+     },
+     {
+      "name": "Lamb Burger + Fries (Combo)",
+      "desc": "Burger · Termasuk 1 minuman sirap buah percuma",
+      "price": "BND 4.00",
+      "badge": ""
+     },
+     {
+      "name": "Beef Burger + Fries (Combo)",
+      "desc": "Burger · Termasuk 1 minuman sirap buah percuma",
+      "price": "BND 5.00",
+      "badge": ""
+     },
+     {
+      "name": "Kentang Goreng",
+      "desc": "Snek",
+      "price": "BND 1.50",
+      "badge": ""
+     },
+     {
+      "name": "Kentang Goreng Double Cheezy",
+      "desc": "Snek",
+      "price": "BND 2.50",
+      "badge": ""
+     },
+     {
+      "name": "Papa John",
+      "desc": "Snek",
+      "price": "BND 2.50",
+      "badge": ""
+     },
+     {
+      "name": "Nugget Ayam",
+      "desc": "Snek",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Sosej Ayam",
+      "desc": "Snek",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Lok Lok",
+      "desc": "Snek · Sup tomyam",
+      "price": "BND 1.00 setiap cucuk",
+      "badge": ""
+     },
+     {
+      "name": "Sambal Sotong with Spicy Chili Oil",
+      "desc": "Snek",
+      "price": "BND 3.00 100g",
+      "badge": "Tidak tersedia"
+     },
+     {
+      "name": "Sambal Sotong with Spicy Chili Oil",
+      "desc": "Snek",
+      "price": "BND 5.00 200g",
+      "badge": "Tidak tersedia"
+     },
+     {
+      "name": "Pop Ice",
+      "desc": "Minuman",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Oreo Milk Blended",
+      "desc": "Minuman",
+      "price": "BND 2.00",
+      "badge": ""
+     },
+     {
+      "name": "Iced KitKat Blended",
+      "desc": "Minuman",
+      "price": "BND 2.00",
+      "badge": ""
+     },
+     {
+      "name": "Iced Milo Blended",
+      "desc": "Minuman",
+      "price": "BND 1.80",
+      "badge": ""
+     },
+     {
+      "name": "Minuman Panas / Sejuk",
+      "desc": "Minuman · Madu Lemon, Horlicks, Kopi 'O', Teh Lemon, Milo, Nescafe, Teh Tarik, Teh 'O'",
+      "price": "BND 1.00",
+      "badge": ""
+     },
+     {
+      "name": "Tambah Pop Ice (bersama Combo)",
+      "desc": "Minuman",
+      "price": "BND 0.50",
+      "badge": ""
+     },
+     {
+      "name": "Minuman Ringan / Air Mineral",
+      "desc": "Minuman",
+      "price": "Harga akan dimaklumkan",
+      "badge": ""
+     }
+    ],
+    "washer": [
+     [
+      "Saiz",
+      "Sejuk",
+      "Suam",
+      "Panas"
+     ],
+     [
+      "14kg",
+      "$3.00",
+      "$4.00",
+      "$5.00"
+     ],
+     [
+      "28kg",
+      "$5.00",
+      "$6.00",
+      "$7.00"
+     ]
+    ],
+    "dryer": [
+     [
+      "Saiz",
+      "Masa",
+      "Harga"
+     ],
+     [
+      "14kg",
+      "25 minit",
+      "$2.00"
+     ],
+     [
+      "Tambahan masa (6 minit)",
+      "+$1.00"
+     ],
+     [
+      "20kg",
+      "25 minit",
+      "$3.00"
+     ],
+     [
+      "Tambahan masa (6 minit)",
+      "+$1.00"
+     ]
+    ],
+    "laundryHeads": [
+     "Mesin Basuh Washer",
+     "Mesin Pengering Dryer"
+    ],
+    "laundryFoot": [
+     "Detergen, pembasmi kuman dan pelembut kain disertakan PERCUMA dengan setiap basuhan.",
+     "Semua harga dalam Dolar Brunei (BND)."
+    ],
+    "parcel": [
+     [
+      "Parsel kecilAksesori, kosmetik kecil, pakaian",
+      "BND 3.00"
+     ],
+     [
+      "Parsel sederhanaKasut, peralatan elektrik kecil",
+      "BND 5.00"
+     ],
+     [
+      "Parsel besar",
+      "BND 8.00"
+     ],
+     [
+      "Parsel terlalu besar / beratHarga mengikut sebut harga",
+      "Sebut harga"
+     ]
+    ],
+    "shopping": [
+     [
+      "Nilai barang sehingga BND 50",
+      "10% (minimum BND 3.00)"
+     ],
+     [
+      "BND 50.01 hingga BND 150",
+      "7%"
+     ],
+     [
+      "Melebihi BND 150",
+      "5%"
+     ],
+     [
+      "Permintaan carian barang khas",
+      "Mengikut sebut harga"
+     ]
+    ]
+   }
+  }
+ },
+ "editor": {
+  "tabs": {
+   "Company": {
+    "headings": [
+     "Company information",
+     "Website content"
+    ],
+    "fields": [
+     "Business name",
+     "Company introduction (About section)",
+     "Address",
+     "Phone",
+     "Instagram link",
+     "Facebook link",
+     "TikTok link",
+     "Header logo (full logo shown top-left on every page)",
+     "Edit page text directly (click any heading / paragraph on the page)"
+    ],
+    "buttons": [
+     "Use default"
+    ],
+    "values": [
+     "ERATMENDA ENTERPRISE",
+     "Eratmenda Enterprise brings three everyday services together at one address in Telisai: a self-service laundry open 24/7 (closed Fridays 12:00 PM – 2:00 PM), EM Fastfood serving rice dishes, noodles, burgers and drinks from 8:00 AM to 4:00 PM, and EM Parcel Services for parcel forwarding and personal shopping from Malaysia.",
+     "NO. 2, SPG.1535, KG TELISAI, TUTONG, TC1145. NEGARA BRUNEI DARUSSALAM.",
+     "+673 744 1905",
+     "",
+     "",
+     "",
+     false
+    ]
+   },
+   "Pictures": {
+    "headings": [
+     "Pictures"
+    ],
+    "fields": [
+     "Laundry card picture",
+     "Fastfood card picture",
+     "Parcel card picture"
+    ],
+    "buttons": [
+     "Use default",
+     "Use default",
+     "Use default"
+    ],
+    "values": []
+   },
+   "Laundry": {
+    "headings": [
+     "Washer prices (BND)",
+     "Dryer prices (BND)",
+     "Laundry details (blank address/phone = main details)"
+    ],
+    "fields": [
+     "Free extras note (blank = hide)",
+     "Washer column 1 name",
+     "Washer column 2 name",
+     "Washer column 3 name",
+     "Machine size",
+     "Price – Cool",
+     "Price – Warm",
+     "Price – Hot",
+     "Machine size",
+     "Price – Cool",
+     "Price – Warm",
+     "Price – Hot",
+     "Machine size",
+     "Time included",
+     "Price",
+     "Extra time label",
+     "Extra time price",
+     "Machine size",
+     "Time included",
+     "Price",
+     "Extra time label",
+     "Extra time price",
+     "Opening hours",
+     "Address",
+     "Phone"
+    ],
+    "buttons": [
+     "▲",
+     "▼",
+     "Remove",
+     "▲",
+     "▼",
+     "Remove",
+     "+ Add washer size",
+     "▲",
+     "▼",
+     "Remove",
+     "▲",
+     "▼",
+     "Remove",
+     "+ Add dryer size"
+    ],
+    "values": [
+     "Detergent, sanitizer and softener are included FREE with every wash.",
+     "Cool",
+     "Warm",
+     "Hot",
+     "14kg",
+     "3",
+     "4",
+     "5",
+     "28kg",
+     "5",
+     "6",
+     "7",
+     "14kg",
+     "25 minutes",
+     "2",
+     "Additional time (6 min)",
+     "1",
+     "20kg",
+     "25 minutes",
+     "3",
+     "Additional time (6 min)",
+     "1",
+     "24 hours, 7 days a week (closed Fridays 12:00 PM – 2:00 PM)",
+     "",
+     ""
+    ]
+   },
+   "Food": {
+    "headings": [
+     "Food details",
+     "Menu items (use ▲▼ to reorder)",
+     "Menu notes (shown under the menu)"
+    ],
+    "fields": [
+     "Opening hours",
+     "Address",
+     "Phone",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Name",
+     "Category",
+     "Short description (optional)",
+     "Unit shown beside price (optional, e.g. per stick, 100g)",
+     "Price (BND) — empty = to be confirmed",
+     "Available",
+     "Photo",
+     "Title",
+     "Text",
+     "Title",
+     "Text"
+    ],
+    "buttons": [
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "Remove photo",
+     "▲",
+     "▼",
+     "Remove",
+     "+ Add menu item",
+     "▲",
+     "▼",
+     "Remove",
+     "▲",
+     "▼",
+     "Remove",
+     "+ Add note"
+    ],
+    "values": [
+     "8:00 AM – 4:00 PM",
+     "",
+     "",
+     "Nasi Katok Ayam",
+     "Nasi Katok",
+     "",
+     "",
+     "1",
+     true,
+     "Nasi Katok Udang",
+     "Nasi Katok",
+     "",
+     "",
+     "2",
+     true,
+     "Nasi Katok Kambing",
+     "Nasi Katok",
+     "",
+     "",
+     "3",
+     true,
+     "Nasi Katok Sambal Sotong + Ayam",
+     "Nasi Katok",
+     "",
+     "",
+     "2.5",
+     true,
+     "Nasi Katok Tenggiri Goreng",
+     "Nasi Katok",
+     "",
+     "",
+     "2",
+     true,
+     "Tongkeng Goreng",
+     "Nasi Katok",
+     "4 pcs",
+     "",
+     "1",
+     true,
+     "Nasi Ayam Penyet",
+     "Nasi Penyet",
+     "",
+     "",
+     "3.5",
+     true,
+     "Nasi Udang Penyet",
+     "Nasi Penyet",
+     "",
+     "",
+     "3.5",
+     true,
+     "Nasi Keli Penyet",
+     "Nasi Penyet",
+     "",
+     "",
+     "3.5",
+     true,
+     "Nasi Penyet Kambing",
+     "Nasi Penyet",
+     "",
+     "",
+     "",
+     true,
+     "Lamb & Rice",
+     "Lamb",
+     "",
+     "",
+     "3",
+     true,
+     "Lamb & Indomee",
+     "Lamb",
+     "",
+     "",
+     "3.5",
+     true,
+     "Lamb & Fries",
+     "Lamb",
+     "",
+     "",
+     "3.5",
+     true,
+     "Kuey Teow Ayam",
+     "Noodles",
+     "",
+     "",
+     "3.5",
+     true,
+     "Kuey Teow Daging",
+     "Noodles",
+     "",
+     "",
+     "4",
+     true,
+     "Kuey Teow Seafood",
+     "Noodles",
+     "",
+     "",
+     "5",
+     true,
+     "Mee Goreng Ayam",
+     "Noodles",
+     "",
+     "",
+     "3.5",
+     true,
+     "Mee Goreng Daging",
+     "Noodles",
+     "",
+     "",
+     "4",
+     true,
+     "Mee Goreng Seafood",
+     "Noodles",
+     "",
+     "",
+     "5",
+     true,
+     "Indomee Penyet",
+     "Noodles",
+     "",
+     "",
+     "3.5",
+     true,
+     "EM Chicken Crispy Burger",
+     "Burger",
+     "",
+     "",
+     "2.5",
+     true,
+     "EM Lamb Burger",
+     "Burger",
+     "",
+     "",
+     "2.5",
+     true,
+     "EM Beef Burger",
+     "Burger",
+     "",
+     "",
+     "3",
+     true,
+     "Chicken Crispy Burger + Fries (Combo)",
+     "Burger",
+     "Includes 1 free fruits syrup drink",
+     "",
+     "4",
+     true,
+     "Lamb Burger + Fries (Combo)",
+     "Burger",
+     "Includes 1 free fruits syrup drink",
+     "",
+     "4",
+     true,
+     "Beef Burger + Fries (Combo)",
+     "Burger",
+     "Includes 1 free fruits syrup drink",
+     "",
+     "5",
+     true,
+     "French Fries",
+     "Snacks",
+     "",
+     "",
+     "1.5",
+     true,
+     "French Fries Double Cheezy",
+     "Snacks",
+     "",
+     "",
+     "2.5",
+     true,
+     "Papa John",
+     "Snacks",
+     "",
+     "",
+     "2.5",
+     true,
+     "Chicken Nuggets",
+     "Snacks",
+     "",
+     "",
+     "1",
+     true,
+     "Chicken Sausage",
+     "Snacks",
+     "",
+     "",
+     "1",
+     true,
+     "Lok Lok",
+     "Snacks",
+     "Tomyam soup",
+     "per stick",
+     "1",
+     true,
+     "Sambal Sotong with Spicy Chili Oil",
+     "Snacks",
+     "",
+     "100g",
+     "3",
+     false,
+     "Sambal Sotong with Spicy Chili Oil",
+     "Snacks",
+     "",
+     "200g",
+     "5",
+     false,
+     "Pop Ice",
+     "Drinks",
+     "",
+     "",
+     "1",
+     true,
+     "Oreo Milk Blended",
+     "Drinks",
+     "",
+     "",
+     "2",
+     true,
+     "Iced KitKat Blended",
+     "Drinks",
+     "",
+     "",
+     "2",
+     true,
+     "Iced Milo Blended",
+     "Drinks",
+     "",
+     "",
+     "1.8",
+     true,
+     "Hot / Cold Drink",
+     "Drinks",
+     "Honey Lemon, Horlicks, Kopi 'O', Lemon Tea, Milo, Nescafe, Teh Tarik, Teh 'O'",
+     "",
+     "1",
+     true,
+     "Add On Pop Ice (with Combo)",
+     "Drinks",
+     "",
+     "",
+     "0.5",
+     true,
+     "Softdrink / Mineral Water",
+     "Drinks",
+     "",
+     "",
+     "",
+     true,
+     "Sambal Options",
+     "Sambal Biasa · Sambal Pusu Lava · Sambal Penyet · Sambal Geprek · Sambal Sotong",
+     "Combo Burger",
+     "Every combo burger comes with 1 free fruits syrup drink. Add on a Pop Ice for BND 0.50."
+    ]
+   },
+   "Parcel": {
+    "headings": [
+     "Parcel forwarding charges (empty = quotation)",
+     "Personal shopping fees",
+     "Collection points",
+     "Parcel buttons → Google Form links"
+    ],
+    "fields": [
+     "Label",
+     "Description",
+     "Price (BND)",
+     "Label",
+     "Description",
+     "Price (BND)",
+     "Label",
+     "Description",
+     "Price (BND)",
+     "Label",
+     "Description",
+     "Price (BND)",
+     "Item value range",
+     "Fee",
+     "Item value range",
+     "Fee",
+     "Item value range",
+     "Fee",
+     "Item value range",
+     "Fee",
+     "Telisai address (blank = main address)",
+     "Keramut address",
+     "Google Form buttons: a button stays hidden from visitors until its link is added.",
+     "Button 1 text",
+     "Button 1 Google Form link",
+     "Button 2 text",
+     "Button 2 Google Form link"
+    ],
+    "buttons": [
+     "▲",
+     "▼",
+     "Remove",
+     "▲",
+     "▼",
+     "Remove",
+     "▲",
+     "▼",
+     "Remove",
+     "▲",
+     "▼",
+     "Remove",
+     "+ Add parcel size",
+     "▲",
+     "▼",
+     "Remove",
+     "▲",
+     "▼",
+     "Remove",
+     "▲",
+     "▼",
+     "Remove",
+     "▲",
+     "▼",
+     "Remove",
+     "+ Add fee tier"
+    ],
+    "values": [
+     "Small parcel",
+     "Accessories, small cosmetics, clothing",
+     "3",
+     "Medium parcel",
+     "Shoes, small appliances",
+     "5",
+     "Large parcel",
+     "",
+     "8",
+     "Oversized / heavy parcel",
+     "Price provided by quotation",
+     "",
+     "Item value up to BND 50",
+     "10% (minimum BND 3.00)",
+     "BND 50.01 to BND 150",
+     "7%",
+     "Above BND 150",
+     "5%",
+     "Special sourcing requests",
+     "Quotation-based",
+     "",
+     "To be confirmed",
+     "Parcel Collection",
+     "https://forms.gle/H4xcTHTJk55A99XMA",
+     "Personal Shopping",
+     "https://forms.gle/FPvkjH4h3uGfHaPE9"
+    ]
+   },
+   "Contact": {
+    "headings": [
+     "Contact"
+    ],
+    "fields": [
+     "WhatsApp number (digits only, e.g. 6737441905)",
+     "Email",
+     "Google Maps link"
+    ],
+    "buttons": [],
+    "values": [
+     "6737441905",
+     "EratmendaEnterprise@gmail.com",
+     "https://share.google/bZEkmE9E13l6KVWZS"
+    ]
+   }
+  },
+  "panel": [
+   "✎ Edit site",
+   "×",
+   "⬇ Save updated website file",
+   "✕ Exit editor (view live site)",
+   "Discard draft & reload"
+  ],
+  "note": "Changes show instantly and are kept as a draft in this browser. Click “Save updated website file”, then upload that file to your hosting to publish.",
+  "title": "Site editor"
+ }
+}
