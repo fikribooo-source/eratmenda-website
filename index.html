@@ -167,7 +167,7 @@ html:not(.mo) .word{color:var(--white);cursor:default}
 .hp-pill:hover span{color:var(--green)}
 
 /* The pinned stretch. The browser itself ties these to the scroll position, so they follow the page exactly and need no script.
-   Distances in svh: Wash rests 0-16, turn, Eat rests 42-68, turn, Collect rests 94-118, the green grows until 146, the end is 176. */
+   Distances in svh: Wash rests 0-8, turn, Eat rests 48-62, turn, Collect rests 102-118, the green grows until 146, the end is 176. */
 @media(prefers-reduced-motion:no-preference) and (min-height:480px){
   .mo .hero-track{height:calc(100svh - var(--nav) + 176svh)}
   .mo .hero-pin{position:sticky;top:var(--nav);height:calc(100svh - var(--nav))} /* one top bar taller than the first screen: once pinned, it reaches the bottom */
@@ -189,29 +189,29 @@ html:not(.mo) .word{color:var(--white);cursor:default}
 }
 /* one easing for every turn: each rest and the turn after it share a rule */
 @keyframes dial{
-  0%,9.09%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  23.86%,38.64%{transform:rotate(120deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  53.41%,100%{transform:rotate(240deg)}
+  0%,4.55%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  27.27%,35.23%{transform:rotate(120deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  57.95%,100%{transform:rotate(240deg)}
 }
 @keyframes scene-0{
-  0%,9.09%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  23.86%,100%{transform:rotate(120deg)}
-  0%,18%{opacity:1}18.1%,100%{opacity:0}
+  0%,4.55%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  27.27%,100%{transform:rotate(120deg)}
+  0%,17.4%{opacity:1}17.5%,100%{opacity:0}
 }
 @keyframes scene-1{
-  0%,9.09%{transform:rotate(-120deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  23.86%,38.64%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  53.41%,100%{transform:rotate(120deg)}
-  0%,15%{opacity:0}18%,47.5%{opacity:1}47.6%,100%{opacity:0}
+  0%,4.55%{transform:rotate(-120deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  27.27%,35.23%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  57.95%,100%{transform:rotate(120deg)}
+  0%,14.4%{opacity:0}17.4%,48.1%{opacity:1}48.2%,100%{opacity:0}
 }
 @keyframes scene-2{
-  0%,38.64%{transform:rotate(-120deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  53.41%,100%{transform:rotate(0deg)}
-  0%,44.5%{opacity:0}47.5%,100%{opacity:1}
+  0%,35.23%{transform:rotate(-120deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  57.95%,100%{transform:rotate(0deg)}
+  0%,45.1%{opacity:0}48.1%,100%{opacity:1}
 }
 @keyframes water{
-  0%,9.09%{opacity:1;transform:translateY(0)}
-  17%{opacity:1}20%,100%{opacity:0;transform:translateY(46%)}
+  0%,4.55%{opacity:1;transform:translateY(0)}
+  16%{opacity:1}19.5%,100%{opacity:0;transform:translateY(46%)}
 }
 @keyframes bloom{
   0%,67.05%{opacity:0;transform:scale(1);animation-timing-function:cubic-bezier(.55,.05,.85,.6)}
@@ -2028,7 +2028,7 @@ part("door",()=>{
   const track=one("#heroTrack"),pin=one("#heroPin"),door=one("#door"),hands=all(".hand",door),about=one("#about");
   const words=all(".word"),marks=all(".mark",door),cells=all(".hours-cell"),scenes=all(".scene",door);
   /* the same distances as in the stylesheet, in hundredths of the screen height */
-  const STOP=[0,55,106],TURN=[[16,42],[68,94]],GREEN=[118,146],END=176;
+  const STOP=[0,55,110],TURN=[[8,48],[62,102]],GREEN=[118,146],END=176;
   let pinned=false,top=0,unit=8,shown=-1,lock=-1,mode="";
 
   function measure(){
@@ -2059,10 +2059,10 @@ part("door",()=>{
     const clamp=(x)=>x<0?0:x>1?1:x,ease=x=>x<.5?2*x*x:1-2*(1-x)*(1-x),span=(u,a)=>clamp((u-a[0])/(a[1]-a[0]));
     let at=null,want=0,frame=0,last=0;
     function draw(u){
-      const pos=120*(ease(span(u,TURN[0]))+ease(span(u,TURN[1]))),mix=[1,span(u,[26.4,31.7]),span(u,[78.3,83.6])];
+      const pos=120*(ease(span(u,TURN[0]))+ease(span(u,TURN[1]))),mix=[1,span(u,[25.3,30.6]),span(u,[79.4,84.7])];
       dial.style.transform="rotate("+pos.toFixed(2)+"deg)";
       scenes.forEach((s,i)=>{s.style.transform="rotate("+(pos-i*120).toFixed(2)+"deg)";s.style.opacity=i<2&&mix[i+1]===1?0:mix[i]});
-      const w=span(u,[16,35]);water.style.transform="translateY("+(w*46).toFixed(1)+"%)";water.style.opacity=1-span(u,[30,35]);
+      const w=span(u,[8,34.3]);water.style.transform="translateY("+(w*46).toFixed(1)+"%)";water.style.opacity=1-span(u,[28.2,34.3]);
       const g=span(u,GREEN),c=parseFloat(door.style.getPropertyValue("--cover"))||6;
       bloom.style.opacity=clamp(g*7);bloom.style.transform="scale("+(1+(c-1)*g*g).toFixed(3)+")";text.style.opacity=span(u,[142,148]);
     }

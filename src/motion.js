@@ -42,7 +42,7 @@ part("door",()=>{
   const track=one("#heroTrack"),pin=one("#heroPin"),door=one("#door"),hands=all(".hand",door),about=one("#about");
   const words=all(".word"),marks=all(".mark",door),cells=all(".hours-cell"),scenes=all(".scene",door);
   /* the same distances as in the stylesheet, in hundredths of the screen height */
-  const STOP=[0,55,106],TURN=[[16,42],[68,94]],GREEN=[118,146],END=176;
+  const STOP=[0,55,110],TURN=[[8,48],[62,102]],GREEN=[118,146],END=176;
   let pinned=false,top=0,unit=8,shown=-1,lock=-1,mode="";
 
   function measure(){
@@ -73,10 +73,10 @@ part("door",()=>{
     const clamp=(x)=>x<0?0:x>1?1:x,ease=x=>x<.5?2*x*x:1-2*(1-x)*(1-x),span=(u,a)=>clamp((u-a[0])/(a[1]-a[0]));
     let at=null,want=0,frame=0,last=0;
     function draw(u){
-      const pos=120*(ease(span(u,TURN[0]))+ease(span(u,TURN[1]))),mix=[1,span(u,[26.4,31.7]),span(u,[78.3,83.6])];
+      const pos=120*(ease(span(u,TURN[0]))+ease(span(u,TURN[1]))),mix=[1,span(u,[25.3,30.6]),span(u,[79.4,84.7])];
       dial.style.transform="rotate("+pos.toFixed(2)+"deg)";
       scenes.forEach((s,i)=>{s.style.transform="rotate("+(pos-i*120).toFixed(2)+"deg)";s.style.opacity=i<2&&mix[i+1]===1?0:mix[i]});
-      const w=span(u,[16,35]);water.style.transform="translateY("+(w*46).toFixed(1)+"%)";water.style.opacity=1-span(u,[30,35]);
+      const w=span(u,[8,34.3]);water.style.transform="translateY("+(w*46).toFixed(1)+"%)";water.style.opacity=1-span(u,[28.2,34.3]);
       const g=span(u,GREEN),c=parseFloat(door.style.getPropertyValue("--cover"))||6;
       bloom.style.opacity=clamp(g*7);bloom.style.transform="scale("+(1+(c-1)*g*g).toFixed(3)+")";text.style.opacity=span(u,[142,148]);
     }
