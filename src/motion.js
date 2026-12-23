@@ -7,7 +7,6 @@
 const root=document.documentElement,one=(s,r=document)=>r.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];
 const calmQuery=matchMedia("(prefers-reduced-motion: reduce)");
 const calm=()=>calmQuery.matches;
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const part=(name,fn)=>{try{fn()}catch(e){console.warn("motion: "+name+" is off",e)}};
 const play=(el,frames,opts)=>{if(el&&!calm()&&el.animate)return el.animate(frames,{easing:"cubic-bezier(.2,.8,.2,1)",...opts})};
 

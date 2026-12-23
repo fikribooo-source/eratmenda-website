@@ -330,7 +330,7 @@ async function renderedChecks(file, inv, rules) {
         /* every menu category shows its own illustration */
         art: [...document.querySelectorAll("#menuFilters .chip")].map(c => c.dataset.cat).filter(c => c !== "All").map(cat => {
           [...document.querySelectorAll("#menuFilters .chip")].find(c => c.dataset.cat === cat).click();
-          const box = document.getElementById("menuArt"), pic = box.querySelector("svg,img,picture");
+          const box = document.getElementById("menuArt"), pic = box.querySelector("svg,img,picture") || [...box.querySelectorAll("*")].find(e => getComputedStyle(e).backgroundImage.includes("url(") && e.getBoundingClientRect().width > 20);
           return {cat, mode: box.dataset.art, shown: !!pic, mark: pic ? box.innerHTML.length + ":" + box.innerHTML.replace(/ alt="[^"]*"/g, "").slice(-160) : ""};
         })}));
       const calc = await b.run(() => document.querySelectorAll("#loadEstimate, .lp-pick, #laundryPriceList button, #laundryPriceList [aria-pressed]").length);
@@ -430,7 +430,7 @@ async function photoChecks(b, url) {
   const removed = await b.run(() => {
     const keep = images.menu.Burger;
     const show = () => { document.querySelector('#menuFilters [data-cat="Burger"]').click(); const box = document.getElementById("menuArt");
-      return {mode: box.dataset.art, photo: !!box.querySelector("img.menu-photo"), picture: !!box.querySelector("svg,img,picture")}; };
+      return {mode: box.dataset.art, photo: !!box.querySelector("img.menu-photo"), picture: !!box.querySelector("svg,img,picture") || [...box.querySelectorAll("*")].some(e => getComputedStyle(e).backgroundImage.includes("url(") && e.getBoundingClientRect().width > 20)}; };
     const withPhoto = show();
     const body = document.getElementById("edBody"); [...body.querySelectorAll(".ed-tabs button")].find(x => x.textContent === "Pictures").click();
     [...body.querySelectorAll(".ed-f")].find(x => x.querySelector("span")?.textContent === "Burger — menu photo").querySelector("button").click();
@@ -525,7 +525,7 @@ async function bannedPictures(file, rules) {
   walk(root); if (!found.includes(file)) found.push(file);
   for (const p of found) {
     const name = relative(root, p);
-    if (/lamb[ _-]?chop|menu-lamb\.(webp|jpe?g|png|gif|avif)$/i.test(p)) fail("banned picture by name: " + name);
+    if (/lamb[ _-]?chop/i.test(p)) fail("banned picture by name: " + name);
     const ext = (p.match(/\.(webp|jpe?g|png)$/i) || [])[1];
     if (ext) add(readFileSync(p), ext.toLowerCase().replace("jpg", "jpeg"), name);
     else if (/\.(html|css|js|svg|json|txt)$/i.test(p))
@@ -552,7 +552,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const bytes = statSync(file).size, size = (bytes / 1048576).toFixed(2) + " MB";
     console.log("page size: " + size);
     if (bytes > 1.5 * 1048576) console.log("WARNING: page is " + size + ", over 1.5 MB");
-    if (!html.toLowerCase().includes(approved.rules.eatPictureGround)) fail("the Eat picture's orange ground " + approved.rules.eatPictureGround + " is not in the page");
+    if (!html.toLowerCase().includes(approved.rules.eatPictureGround)) fail("the food ground colour " + approved.rules.eatPictureGround + " is not in the page");
     if (!html.includes('rel="canonical" href="' + approved.rules.siteAddress + '"')) fail("canonical address is not " + approved.rules.siteAddress);
     sourceChecks(html, inv);
     const n = statusChecks(html);

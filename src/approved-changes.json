@@ -26,7 +26,7 @@
  },
  "rules": {
   "noEmDashInVisibleText": true,
-  "eatPictureGround": "#ff8a00",
+  "eatPictureGround": "#087b00",
   "emptyLaundryPrice": "Price to be confirmed",
   "siteAddress": "https://fikribooo-source.github.io/eratmenda-website/",
   "oldAccountNeverAppears": "farullah159-cp",

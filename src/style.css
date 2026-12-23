@@ -13,7 +13,10 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:var(--nav)}
 body{margin:0;font:400 17px/1.55 var(--text);color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
-h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;overflow-wrap:normal}
+/* no single word, number or arrow left alone on the last line */
+p,li{text-wrap:pretty}
+td,th,small,strong,.text-link,.chip,.btn,.address-block p{text-wrap:balance}
 p{margin:0}
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
@@ -153,7 +156,7 @@ html:not(.mo) .word{color:var(--white);cursor:default}
   @supports(animation-timeline:view()){
     .mo main{timeline-scope:--hero}
     .mo .hero-track{view-timeline:--hero block;view-timeline-inset:var(--nav) 0px}
-    .mo :is(.dial-turn,.scene,.door-water,.bloom,.about-in){animation:linear both;animation-timeline:--hero;animation-range:contain 0% contain 100%}
+    .mo :is(.dial-turn,.scene,.door-water,.bloom,.about-in){animation:linear both;animation-timeline:--hero;animation-range:exit-crossing 0svh exit-crossing 176svh} /* lengths, so a phone's address bar cannot shift them */
     .mo .dial-turn{animation-name:dial}
     .mo .scene[data-scene="0"]{animation-name:scene-0}
     .mo .scene[data-scene="1"]{animation-name:scene-1}
@@ -228,6 +231,8 @@ h3{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
 .bay:nth-child(2){background:var(--green-text)}
 .bay:nth-child(2) .tag{color:var(--white)}
 .bay:nth-child(2) .text-link{text-decoration-color:var(--white)}
+.bay:nth-child(3){background:var(--pale);color:var(--ink)} /* pale, so it does not run into the black laundry section below */
+.bay:nth-child(3) .tag{color:var(--green-text)}
 /* the whole subject, always: it stands above the words with air around it */
 .bay-visual{position:relative;flex:1 1 0;min-height:0;cursor:pointer}
 .bay-visual>*{position:absolute;inset:24px 22px 10px;display:block;background-position:center;background-repeat:no-repeat;background-size:contain}
@@ -440,7 +445,7 @@ body.ed-on .form-card.ed-ghost,body.ed-on .hp-pill.ed-ghost{opacity:.5;outline:2
 .location .tel{color:var(--ink)}
 .contact-box{background:var(--black);color:var(--white);overflow:hidden}
 .contact-in{padding-block:72px 64px}
-.contact-box h2{margin:0;font-size:clamp(56px,12.9vw,190px);line-height:.86;letter-spacing:-.065em;text-wrap:initial}
+.contact-box h2{margin:0;font-size:clamp(44px,11.4vw,168px);line-height:.92;letter-spacing:-.05em;text-wrap:balance}
 .contact-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 52px;align-items:center;margin-top:44px}
 .contact-row p{max-width:32em;font-size:18px}
 .contact-row .smallprint{font-size:15px;color:#aeb9ab;margin-top:4px}
@@ -453,7 +458,7 @@ body.ed-on .form-card.ed-ghost,body.ed-on .hp-pill.ed-ghost{opacity:.5;outline:2
 
 /* ---------- the small door ---------- */
 .dock{display:none}
-.mo .dock{position:fixed;z-index:15;right:20px;bottom:20px;display:block;width:68px;height:68px;padding:0;border:0;border-radius:50%;background:var(--black);color:var(--green);visibility:hidden;opacity:0;transform:translate(0,90px);transition:transform .3s var(--out),opacity .2s,visibility 0s .3s}
+.mo .dock{position:fixed;z-index:15;right:max(6px,(100vw - 1320px)/2 - 68px);bottom:14px;display:block;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--black);color:var(--green);visibility:hidden;opacity:0;transform:translate(0,90px);transition:transform .3s var(--out),opacity .2s,visibility 0s .3s}
 .mo .dock.is-on{visibility:visible;opacity:1;transform:none;transition:transform .3s var(--out),opacity .2s,visibility 0s}
 .dock .i-ring{position:absolute;inset:0;background-size:cover}
 .dock span{position:absolute;inset:23%;opacity:0;transform:rotate(120deg);transition:transform .5s var(--land),opacity .2s}
@@ -643,11 +648,11 @@ body.ed-on .dock{display:none}
   .map-panel{position:static;width:auto;gap:22px;padding:36px var(--gutter) 40px}
   .map-info .btn,.map-info .btn-outline{flex:1 1 auto}
   .locations{grid-template-columns:minmax(0,1fr);gap:26px}
-  .contact-box h2{font-size:21vw}
+  .contact-box h2{font-size:15vw}
   .contact-in{padding-block:52px 40px}
   .btn-big{width:100%;min-height:68px;font-size:22px}
   .footer-inner{padding-bottom:88px}
-  .mo .dock{width:56px;height:56px;right:12px;bottom:14px}
+  .mo .dock{width:48px;height:48px;right:5px;bottom:10px}
 }
 @media(max-width:600px),(max-width:900px) and (min-height:860px){html[lang="ms"] .h1-a{font-size:min(9.8vw,78px)}}
 /* short phones keep the first screen for the words and the door; the opening line moves to the green */
