@@ -36,6 +36,10 @@ part("opening line",()=>{
   const short=matchMedia("(max-width:600px) and (max-height:779px),(min-width:601px) and (max-width:900px) and (max-height:859px)");
   const put=()=>{(short.matches?about:grid).append(text)};
   put();short.addEventListener("change",put);
+  /* phones: the way to the shop joins the two buttons, so it stays readable beside the opening hours */
+  const foot=one(".hp-foot"),side=one(".hours-side"),slim=matchMedia("(max-width:600px)");
+  const move=()=>(slim.matches?one(".hero-actions"):side).append(foot);
+  move();slim.addEventListener("change",move);
 });
 
 /* ---------- the door ----------
@@ -44,7 +48,7 @@ part("opening line",()=>{
    When scrolling stops part-way, the drum finishes the turn in the direction it was going. */
 const Door={index:0,out:0};
 part("door",()=>{
-  const track=one("#heroTrack"),pin=one("#heroPin"),door=one("#door"),dial=one(".door-dial",door),water=one(".door-water",door),bloom=one(".bloom",door),about=one(".about-in");
+  const track=one("#heroTrack"),pin=one("#heroPin"),door=one("#door"),dial=one(".door-dial",door),water=one(".door-water",door),bloom=one(".bloom",door),about=one(".about-in"),aboutBox=one("#about");
   const words=all(".word"),marks=all(".mark",door),cells=all(".hours-cell"),scenes=all(".scene",door),STEP=120;
   const wrap=a=>((a+180)%360+360)%360-180;
   /* scroll share of each stop: rest, turn, rest, turn, rest */
@@ -59,7 +63,7 @@ part("door",()=>{
     top=t.top+y-parseFloat(getComputedStyle(root).scrollPaddingTop||0);
     turn=extra*.62;leave=extra-turn;
     const cx=d.left-p.left+d.width/2,cy=d.top-p.top+d.height/2;
-    cover=Math.hypot(Math.max(cx,p.width-cx),Math.max(cy,p.height-cy))/(d.width*.376)*1.03;
+    cover=Math.hypot(Math.max(cx,p.width-cx),Math.max(cy,p.height-cy))/(d.width*.382)*1.03;
     box={x:d.left+d.width/2,y:d.top+y+d.height/2,pinY:cy};
   }
   function show(i){
@@ -82,11 +86,12 @@ part("door",()=>{
     const g=out*out;
     bloom.style.opacity=clamp(out*7,0,1).toFixed(3);
     bloom.style.transform=`scale3d(${(1+(cover-1)*g).toFixed(3)},${(1+(cover-1)*g).toFixed(3)},1)`;
-    about.style.opacity=pinned?clamp(out*2.5-.4,0,1).toFixed(3):1;
+    about.style.opacity=pinned?clamp(out*5-4,0,1).toFixed(3):1;
+    aboutBox.classList.toggle("is-under",pinned&&out<.5);
   }
   function step(dt,y,now){
     if(pinned&&!held){
-      const p=clamp((y-top)/turn,0,1),want=angleAt(p),q=(y-top-turn)/leave,open=clamp((q-.05)/.5,0,1);
+      const p=clamp((y-top)/turn,0,1),want=angleAt(p),q=(y-top-turn)/leave,open=clamp((q-.04)/.42,0,1);
       if(lock>=0&&now-lockTime>250&&idleFor(now)>160)lock=-1;
       if(jump){lock=-1;goal=want<60?0:want<180?120:240;pos=goal;vel=0;out=outGoal=q>.3?1:0}
       else if(lock>=0){goal=lock*STEP;outGoal=0}
@@ -289,6 +294,7 @@ part("route",()=>{
       const run=[0];for(let n=1;n<pts.length;n++)run.push(run[n-1]+Math.hypot(pts[n][0]-pts[n-1][0],pts[n][1]-pts[n-1][1]));
       lines[k]={pts,run,len:run[run.length-1]}});
     fork=lines.telisai.run[1];
+    if(!wide.matches)route.style.setProperty("--end",Math.round(h-lines.keramut.pts[2][1]-parseFloat(getComputedStyle(cards[1],"::before").height||20)/2)+"px");
     if(chosen){to=chosen;s=goal=lines[to].len;next=null}
     ready=true;lastKey="";
   }

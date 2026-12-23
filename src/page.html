@@ -6,6 +6,13 @@
 <meta name="description" content="Eratmenda Enterprise: laundry, food and cross-border parcel services in Brunei Darussalam.">
 <title>Eratmenda Enterprise | Official Website</title>
 <link rel="icon" type="image/png" href="{{ICON}}">
+<link rel="canonical" href="https://fikribooo-source.github.io/eratmenda-website/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fikribooo-source.github.io/eratmenda-website/">
+<meta property="og:title" content="Eratmenda Enterprise | Official Website">
+<meta property="og:description" content="Eratmenda Enterprise: laundry, food and cross-border parcel services in Brunei Darussalam.">
+<meta property="og:image" content="https://fikribooo-source.github.io/eratmenda-website/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#080a08">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500..800&family=Red+Hat+Text:wght@400..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -101,9 +108,9 @@ Prices and business details are displayed from these settings automatically.
 <section id="businesses">
   <div class="wrap biz-head"><span class="eyebrow">What We Do</span><h2>Our Businesses</h2><p>Explore the services offered by Eratmenda Enterprise.</p></div>
   <div class="shopfront" id="shopfront" data-open="0">
-    <article class="bay" data-bay="0"><div class="bay-visual" id="visLaundry"><i class="i-biz-laundry"></i></div><div class="bay-body"><span class="tag">01 · Laundry</span><h3>Eratmenda Laundry</h3><p>Convenient self-service washing and drying with clear, straightforward pricing.</p><a class="text-link" href="#laundry">View laundry prices →</a></div></article>
+    <article class="bay" data-bay="0"><div class="bay-visual" id="visLaundry"><i class="i-biz-laundry" role="img" aria-label="Washing machine and dryer"></i></div><div class="bay-body"><span class="tag">01 · Laundry</span><h3>Eratmenda Laundry</h3><p>Convenient self-service washing and drying with clear, straightforward pricing.</p><a class="text-link" href="#laundry">View laundry prices →</a></div></article>
     <article class="bay" data-bay="1"><div class="bay-visual" id="visFood"><i class="i-biz-food"></i></div><div class="bay-body"><span class="tag">02 · Food</span><h3>EM Fastfood</h3><p>Browse our nasi katok, nasi penyet, burgers, lok lok and drinks menu.</p><a class="text-link" href="#fastfood">View food menu →</a></div></article>
-    <article class="bay" data-bay="2"><div class="bay-visual" id="visParcel"><i class="i-biz-parcel"></i></div><div class="bay-body"><span class="tag">03 · Online Shopping</span><h3>EM Parcel Services</h3><p>Parcel forwarding, personal shopping assistance and local parcel collection.</p><a class="text-link" href="#parcel">Explore parcel services →</a></div></article>
+    <article class="bay" data-bay="2"><div class="bay-visual" id="visParcel"><i class="i-biz-parcel" role="img" aria-label="Parcel boxes"></i></div><div class="bay-body"><span class="tag">03 · Online Shopping</span><h3>EM Parcel Services</h3><p>Parcel forwarding, personal shopping assistance and local parcel collection.</p><a class="text-link" href="#parcel">Explore parcel services →</a></div></article>
   </div>
 </section>
 
@@ -227,15 +234,15 @@ Prices and business details are displayed from these settings automatically.
 <template id="ico-bag">{{art:ico-bag}}</template>
 <template id="ico-clock">{{art:ico-clock}}</template>
 <template id="ico-phone">{{art:ico-phone}}</template>
-<!-- Built-in menu pictures, one per category. The owner adds photos in the editor (?edit); a category without one shows its name in large type. -->
-<template id="art-menu-nasi-katok"></template>
-<template id="art-menu-nasi-penyet"></template>
-<template id="art-menu-lamb"><i class="i-menu-lamb"></i></template>
-<template id="art-menu-noodles"></template>
-<template id="art-menu-burger"></template>
-<template id="art-menu-snacks"></template>
-<template id="art-menu-drinks"></template>
-<template id="art-menu-all"></template>
+<!-- Illustrations beside the menu, one per category. A photo added in the editor (?edit) takes the place of its illustration. -->
+<template id="art-menu-nasi-katok"><img src="{{img:menu-nasi-katok}}" alt=""></template>
+<template id="art-menu-nasi-penyet"><img src="{{img:menu-nasi-penyet}}" alt=""></template>
+<template id="art-menu-lamb"><img src="{{img:menu-lamb}}" alt=""></template>
+<template id="art-menu-noodles"><img src="{{img:menu-noodles}}" alt=""></template>
+<template id="art-menu-burger"><img src="{{img:menu-burger}}" alt=""></template>
+<template id="art-menu-snacks"><img src="{{img:menu-snacks}}" alt=""></template>
+<template id="art-menu-drinks"><img src="{{img:menu-drinks}}" alt=""></template>
+<template id="art-menu-all"><img src="{{img:menu-all}}" alt=""></template>
 {{APP}}
 {{MOTION}}
 </body>

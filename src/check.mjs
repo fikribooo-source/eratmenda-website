@@ -2,9 +2,10 @@
 // Run: node src/check.mjs [file.html] [--no-browser]     Node 22+, no dependencies; rendered checks use installed Chrome.
 // Exit code 0 = nothing missing or changed, 1 = something is, 2 = the check itself could not run.
 import {spawn} from "node:child_process";
-import {readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync, statSync} from "node:fs";
+import {readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync, statSync, readdirSync} from "node:fs";
+import {createHash} from "node:crypto";
 import {tmpdir} from "node:os";
-import {dirname, join, resolve} from "node:path";
+import {dirname, join, resolve, relative} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -21,6 +22,10 @@ export async function launch() {
     await sleep(100);
     try { port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch {}
   }
+  const kill = () => { try { child.kill(); } catch {} };
+  process.once("exit", kill);
+  for (const sig of ["SIGINT", "SIGTERM"]) process.once(sig, () => { kill(); process.exit(130); });
+  const watchdog = setTimeout(() => { console.error("time-out: closing the test browser"); kill(); process.exit(2); }, Number(process.env.CHECK_TIMEOUT_MS || 900000));
   if (!port) { child.kill(); throw new Error("Chrome did not start: " + CHROME); }
   let target;
   for (let i = 0; i < 50 && !target; i++) {
@@ -59,10 +64,10 @@ export async function launch() {
       if (r.exceptionDetails) throw new Error("in page: " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
       return r.result.value;
     },
-    async width(w) { await send("Emulation.setDeviceMetricsOverride", {width: w, height: 800, deviceScaleFactor: 1, mobile: w < 700}); },
+    async width(w, h = 800) { await send("Emulation.setDeviceMetricsOverride", {width: w, height: h, deviceScaleFactor: 1, mobile: w < 700}); },
     async close() {
       try { await Promise.race([send("Browser.close"), sleep(3000)]); } catch {}
-      ws.close(); await sleep(400); child.kill();
+      clearTimeout(watchdog); ws.close(); await sleep(400); child.kill();
       try { rmSync(profile, {recursive: true, force: true, maxRetries: 5, retryDelay: 200}); } catch {}
     }
   };
@@ -156,8 +161,40 @@ function same(what, got, want) {
   fail(`${what}: expected ${JSON.stringify(want)?.slice(0, 220)}, found ${JSON.stringify(got)?.slice(0, 220)}`);
 }
 
+/* The old site's record plus the changes the owner approved since. Whole strings only. */
+export function withApproved(inv, ok) {
+  const out = JSON.parse(JSON.stringify(inv)), used = new Set();
+  for (const lang of ["en", "ms"]) {
+    const map = ok.text[lang];
+    const swap = v => {
+      if (typeof v === "string") { if (Object.hasOwn(map, v)) { used.add(lang + v); return map[v]; } return v; }
+      if (v && typeof v === "object") for (const k in v) v[k] = swap(v[k]);
+      return v;
+    };
+    swap(out.pages[lang]);
+    for (const from in map) if (!used.has(lang + from)) fail("approved-changes: nothing in the inventory reads " + JSON.stringify(from));
+  }
+  for (const en of ok.translations.remove) delete out.translations[en];
+  Object.assign(out.translations, ok.translations.add);
+  return out;
+}
+/* No em dash in anything a visitor can see or hear (editor-only text does not count). */
+function visibleDashes() {
+  const hit = [], bad = s => typeof s === "string" && s.includes("\u2014");
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) if (!n.parentElement.closest("script,style,template,.ed-ui") && bad(n.nodeValue)) hit.push(n.nodeValue.trim());
+  for (const e of document.querySelectorAll("body *")) if (!e.closest(".ed-ui,template")) {
+    for (const a of ["aria-label", "alt", "title", "placeholder", "data-wa"]) if (bad(e.getAttribute(a))) hit.push(a + "=" + e.getAttribute(a));
+    for (const p of ["::before", "::after"]) { const c = getComputedStyle(e, p).content; if (bad(c)) hit.push(p + " " + c); }
+  }
+  for (const s of [document.title, document.querySelector('meta[name="description"]')?.content, ...[...document.querySelectorAll('meta[property^="og:"],meta[name^="twitter:"]')].map(m => m.content)]) if (bad(s)) hit.push("head: " + s);
+  for (const a of document.querySelectorAll('a[href*="wa.me"]')) if (bad(decodeURIComponent(a.href))) hit.push("WhatsApp message: " + decodeURIComponent(a.href));
+  return [...new Set(hit)];
+}
+
 /* ---------- checks that only need the file ---------- */
 function sourceChecks(html, inv) {
+  if (/farullah159-cp/i.test(html)) fail("the old account name farullah159-cp appears in the page");
   const a = html.indexOf("const companyDetails"), z = html.indexOf("/* ======================= END OF BUSINESS SETTINGS");
   if (a < 0 || z < 0) fail("source: BUSINESS SETTINGS block not found");
   else {
@@ -221,10 +258,26 @@ function newStructured() {
     parcel: rows("#parcelPriceList tr"), shopping: rows("#shoppingFeeList tr")};
 }
 
-async function renderedChecks(file, inv) {
+/* The hero's opening line and two buttons: the home screen or, on short windows, the top of About. Once, never twice. */
+function movedOnce(lang, got, inv, rules, where) {
+  const texts = rules.movesToAboutOnShortWindows.map(en => lang === "ms" ? inv.translations[en] : en);
+  const full = squash(bare(got.home.full + " " + got.about.full));
+  for (const t of texts) {
+    const n = full.split(squash(t)).length - 1;
+    if (n !== 1) fail(`${lang} ${where}: ${JSON.stringify(t.slice(0, 60))} appears ${n} times in home + about (must be exactly 1)`);
+  }
+  for (const [href, i] of [["#businesses", 1], ["#contact", 2]]) {
+    const n = [...got.home.links, ...got.about.links].filter(x => x.href === href && squash(x.text).includes(squash(texts[i]))).length;
+    if (n !== 1) fail(`${lang} ${where}: button ${JSON.stringify(texts[i])} to ${href} found ${n} times (must be exactly 1)`);
+  }
+  return texts;
+}
+
+async function renderedChecks(file, inv, rules) {
   const b = await launch();
   const url = q => pathToFileURL(file).href + q;
   try {
+    await b.width(1280, 800);
     for (const lang of ["en", "ms"]) {
       await b.goto(url("?lang=" + lang));
       await b.run(() => localStorage.clear());
@@ -233,10 +286,12 @@ async function renderedChecks(file, inv) {
       const meta = await b.run(collectMeta);
       same(`${lang} meta`, meta, {...want.meta, favicon: readFileSync(join(HERE, "icon.txt"), "utf8").trim(), logo: readFileSync(join(HERE, "logo.txt"), "utf8").trim()});
       const got = await b.run(collectScopes, SECTIONS);
+      const moved = movedOnce(lang, got, inv, rules, "1280x800");
       for (const [name, w] of Object.entries(want.scopes)) {
         const g = got[name], full = squash(bare(g.full));
-        for (const s of w.text) if (!full.includes(squash(s))) fail(`${lang} ${name}: missing text ${JSON.stringify(s)}`);
+        for (const s of w.text) if (!(name === "home" && moved.includes(s)) && !full.includes(squash(s))) fail(`${lang} ${name}: missing text ${JSON.stringify(s)}`);
         for (const l of w.links) {
+          if (name === "home" && l.parts.some(p => moved.includes(p))) continue;
           const at = g.links.filter(x => x.href === l.href);
           if (!at.length) fail(`${lang} ${name}: missing link to ${l.href} ${JSON.stringify(l.parts.join(" | "))}`);
           else if (!at.some(x => l.parts.every(p => squash(x.text).includes(squash(p)))))
@@ -248,6 +303,14 @@ async function renderedChecks(file, inv) {
         }
       }
       const s = await b.run(newStructured), w = want.structured;
+      /* every menu category open, and empty prices shown, before looking for em dashes */
+      for (const d of await b.run(visibleDashes)) fail(`${lang}: em dash in visible text: ${d.slice(0, 120)}`);
+      const empty = await b.run(() => { const r = laundryPrices.washer.rows[0], d = laundryPrices.dryer.rows[0], keep = [r.prices[0], d.price, d.extraPrice];
+        r.prices[0] = null; d.price = null; d.extraPrice = null; render(); applyStatic();
+        const out = document.getElementById("laundryPriceList").textContent; [r.prices[0], d.price, d.extraPrice] = keep; render(); applyStatic();
+        return out; });
+      if (empty.includes("\u2014")) fail(`${lang}: an empty laundry price shows an em dash`);
+      if (empty.split(inv.translations && lang === "ms" ? inv.translations["Price to be confirmed"] : "Price to be confirmed").length - 1 !== 3) fail(`${lang}: empty laundry prices should read "Price to be confirmed"`);
       same(`${lang} menu filters`, s.filters, w.filters);
       same(`${lang} first filter`, s.selected, w.selected);
       same(`${lang} menu item`, s.menu, w.menu);
@@ -263,29 +326,29 @@ async function renderedChecks(file, inv) {
           document.querySelector('.lp-pick[data-kind="dryer"][data-row="1"]')?.click();
           document.querySelector('#loadEstimate [data-step="1"]')?.click();
           return document.querySelector("#loadEstimate .est-total strong")?.textContent; })(),
-        /* Only Lamb has a photo for now; other categories may be empty, but art that exists must still be shown. */
-        art: (() => {
-          const has = e => !!e && !!e.querySelector("svg,img,picture");
-          const mode = () => document.getElementById("menuArt").dataset.art;
-          const slugs = [...document.querySelectorAll("#menuFilters .chip")].map(b => b.dataset.cat);
-          return slugs.map(cat => {
-            [...document.querySelectorAll("#menuFilters .chip")].find(b => b.dataset.cat === cat).click();
-            const slug = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-            const tpl = document.getElementById("art-menu-" + slug) || null;
-            const fallback = document.getElementById("art-menu-all");
-            const src = tpl && tpl.innerHTML.trim() ? tpl : fallback;
-            return {cat, mode: mode(), shown: has(document.getElementById("menuArt")), expected: cat === "Lamb" || (!!src && has(src.content))};
-          });
-        })()}));
+        /* every menu category shows its own illustration */
+        art: [...document.querySelectorAll("#menuFilters .chip")].map(c => c.dataset.cat).filter(c => c !== "All").map(cat => {
+          [...document.querySelectorAll("#menuFilters .chip")].find(c => c.dataset.cat === cat).click();
+          const box = document.getElementById("menuArt"), pic = box.querySelector("svg,img,picture");
+          return {cat, mode: box.dataset.art, shown: !!pic, mark: pic ? box.innerHTML.length + ":" + box.innerHTML.replace(/ alt="[^"]*"/g, "").slice(-160) : ""};
+        })}));
       if (extra.estimate !== "$8.00") fail(`${lang} load estimate: 14kg warm + 20kg dryer + one extra should be $8.00, got ${extra.estimate}`);
-      if (!extra.art.some(a => a.cat === "Lamb")) fail(`${lang}: Lamb category not found`);
-      for (const a of extra.art) if (a.mode !== (a.shown ? "art" : "none")) fail(`${lang}: #menuArt data-art is ${a.mode} for ${a.cat}`);
-      for (const a of extra.art) if (a.expected && !a.shown) fail(`${lang}: no picture in #menuArt for ${a.cat}`);
+      for (const a of extra.art) if (!a.shown || a.mode !== "art") fail(`${lang}: no illustration for menu category ${a.cat} (menu-${a.cat.toLowerCase().replace(/[^a-z0-9]+/g, "-")})`);
+      const marks = extra.art.filter(a => a.shown).map(a => a.mark);
+      if (new Set(marks).size !== marks.length) fail(`${lang}: two menu categories share one illustration`);
       /* narrow phone: nothing may push the page sideways */
       await b.width(360); await b.goto(url("?lang=" + lang));
       const wide = await b.run(() => { document.querySelector('#menuFilters [data-cat="All"]')?.click(); return document.documentElement.scrollWidth - 360; });
       if (wide > 0) fail(`${lang}: page is ${wide}px too wide on a 360px phone`);
-      await b.width(1280);
+      await b.width(1366, 600); await b.goto(url("?lang=" + lang));
+      movedOnce(lang, await b.run(collectScopes, SECTIONS), inv, rules, "1366x600");
+      await b.width(360, 640); await b.goto(url("?lang=" + lang));
+      movedOnce(lang, await b.run(collectScopes, SECTIONS), inv, rules, "360x640");
+      await b.width(1280, 800); await b.goto(url("?lang=" + lang));
+      /* the menu opens on the first category with the owner's photo, else on the first category */
+      const start = await b.run(() => { const open = () => { menuFilter = null; renderMenu(); return document.querySelector('#menuFilters [aria-pressed="true"]').dataset.cat; };
+        images.menu = {}; const none = open(); const c = document.createElement("canvas"); images.menu = {Burger: c.toDataURL("image/jpeg")}; const withPhoto = open(); images.menu = {}; open(); return {none, withPhoto}; });
+      same(`${lang} menu opening category`, start, {none: inv.data.menuItems[0].category, withPhoto: "Burger"});
     }
 
     /* the built-in editor, and the file it saves */
@@ -361,6 +424,17 @@ async function photoChecks(b, url) {
     return {cat, mode: box.dataset.art, alt: img ? img.alt : null};
   }));
   const want = [{cat: "Burger", mode: "photo", alt: "Burger"}, {cat: "Lamb", mode: "art", alt: null}];
+  const removed = await b.run(() => {
+    const keep = images.menu.Burger;
+    const show = () => { document.querySelector('#menuFilters [data-cat="Burger"]').click(); const box = document.getElementById("menuArt");
+      return {mode: box.dataset.art, photo: !!box.querySelector("img.menu-photo"), picture: !!box.querySelector("svg,img,picture")}; };
+    const withPhoto = show();
+    const body = document.getElementById("edBody"); [...body.querySelectorAll(".ed-tabs button")].find(x => x.textContent === "Pictures").click();
+    [...body.querySelectorAll(".ed-f")].find(x => x.querySelector("span")?.textContent === "Burger — menu photo").querySelector("button").click();
+    const after = show(); images.menu.Burger = keep; render(); saveDraft(); return {withPhoto, after};
+  });
+  same("menu photo replaces the illustration; removing it brings the illustration back", removed,
+    {withPhoto: {mode: "photo", photo: true, picture: true}, after: {mode: "art", photo: false, picture: true}});
   same("menu photo shown", (await shown()).slice(0, 2), want);
   await b.goto(url("?edit"));
   same("menu photo after reloading the draft", (await shown()).slice(0, 2), want);
@@ -392,21 +466,62 @@ async function photoChecks(b, url) {
   } finally { rmSync(copy, {force: true}); }
 }
 
+/* ---------- no banned pictures (the lamb photo) anywhere in the website folder ---------- */
+/* a 16x16 colour thumbnail: still matches after re-saving or resizing (not after heavy cropping) */
+export function pictureSignature(src) {
+  return new Promise(done => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 16;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0, 16, 16); done([...x.getImageData(0, 0, 16, 16).data].filter((v, i) => i % 4 !== 3)); };
+    im.onerror = () => done(null); im.src = src; });
+}
+async function bannedPictures(file, rules) {
+  const root = join(HERE, ".."), banned = rules.bannedPictures, found = [], pictures = new Map();
+  const add = (buf, type, where) => { const sha = createHash("sha1").update(buf).digest("hex");
+    if (banned.sha1.includes(sha)) fail("banned picture (lamb photo) in " + where);
+    else if (!pictures.has(sha)) pictures.set(sha, {where, src: `data:image/${type};base64,${buf.toString("base64")}`}); };
+  const walk = dir => readdirSync(dir, {withFileTypes: true}).forEach(e => {
+    if (e.name === ".git") return;
+    const p = join(dir, e.name); if (e.isDirectory()) return walk(p); found.push(p);
+  });
+  walk(root); if (!found.includes(file)) found.push(file);
+  for (const p of found) {
+    const name = relative(root, p);
+    if (/lamb[ _-]?chop|menu-lamb\.(webp|jpe?g|png|gif|avif)$/i.test(p)) fail("banned picture by name: " + name);
+    const ext = (p.match(/\.(webp|jpe?g|png)$/i) || [])[1];
+    if (ext) add(readFileSync(p), ext.toLowerCase().replace("jpg", "jpeg"), name);
+    else if (/\.(html|css|js|svg|json|txt)$/i.test(p))
+      for (const m of readFileSync(p, "utf8").matchAll(/data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+\/]{200,}={0,2})/g)) add(Buffer.from(m[2], "base64"), m[1], "a picture inside " + name);
+  }
+  const b = await launch();
+  try {
+    for (const {where, src} of pictures.values()) {
+      const s = await b.run(pictureSignature, src);
+      if (s && banned.signatures.some(ref => ref.reduce((a, v, i) => a + Math.abs(v - s[i]), 0) / ref.length < 12)) fail("picture looks like the banned lamb photo: " + where);
+    }
+  } finally { await b.close(); }
+  return pictures.size;
+}
+
 /* ---------- main ---------- */
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2), noBrowser = args.includes("--no-browser");
     const file = resolve(args.find(a => !a.startsWith("--")) || join(HERE, "..", "index.html"));
-    const inv = JSON.parse(readFileSync(join(HERE, "inventory.json"), "utf8"));
+    const approved = JSON.parse(readFileSync(join(HERE, "approved-changes.json"), "utf8"));
+    const inv = withApproved(JSON.parse(readFileSync(join(HERE, "inventory.json"), "utf8")), approved);
     const html = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
     const bytes = statSync(file).size, size = (bytes / 1048576).toFixed(2) + " MB";
     console.log("page size: " + size);
     if (bytes > 1.5 * 1048576) console.log("WARNING: page is " + size + ", over 1.5 MB");
+    if (!html.toLowerCase().includes(approved.rules.eatPictureGround)) fail("the Eat picture's orange ground " + approved.rules.eatPictureGround + " is not in the page");
+    if (!html.includes('rel="canonical" href="' + approved.rules.siteAddress + '"')) fail("canonical address is not " + approved.rules.siteAddress);
     sourceChecks(html, inv);
     const n = statusChecks(html);
     if (noBrowser) console.log("NOTE: rendered checks skipped (--no-browser)");
     else if (!existsSync(CHROME)) fail("Chrome not found, rendered checks not run: " + CHROME);
-    else await renderedChecks(file, inv);
+    else {
+      console.log("pictures compared with the banned lamb photo: " + await bannedPictures(file, approved.rules));
+      await renderedChecks(file, inv, approved.rules);
+    }
     problems.forEach(p => console.log("x " + p));
     console.log(`${problems.length ? "FAILED: " + problems.length + " problem(s)" : "OK: nothing missing or changed"} — ${inv.data.menuItems.length} menu items, ${Object.keys(inv.translations).length} translation pairs, ${n} status cases  (${file})`);
     process.exitCode = problems.length ? 1 : 0;

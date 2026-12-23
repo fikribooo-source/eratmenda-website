@@ -62,6 +62,7 @@ try {
 
   /* hostile input typed into every editor field, one hostile value per pass */
   for (const [n, value] of HOSTILE.entries()) {
+    console.error("  ... hostile text " + (n + 1) + " of " + HOSTILE.length);
     await fresh("?edit");
     const count = await b.run(async value => {
       const body = () => document.getElementById("edBody");
@@ -96,6 +97,7 @@ try {
     test(label + ": saved file still works under the policy", back.items === 41 && back.csp === 1 && b.errors.length === before, JSON.stringify([back.items, back.csp, b.errors.slice(before, before + 1)]));
   }
 
+  console.error("  ... drafts, uploads, edited text");
   /* damaged and hostile drafts */
   const evil = '"><img src=x onerror="window.__pwn=9">';
   const drafts = {

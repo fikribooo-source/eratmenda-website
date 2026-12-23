@@ -6,7 +6,7 @@
 // Each run is its own process and they go one after another, so they do not disturb each other.
 import {spawn, spawnSync} from "node:child_process";
 import {readFileSync, writeFileSync, mkdtempSync, rmSync, statSync} from "node:fs";
-import {tmpdir} from "node:os";
+import {tmpdir, cpus, freemem} from "node:os";
 import {dirname, join, resolve} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 
@@ -18,6 +18,13 @@ const SETUPS = {
   tablet: {width: 768, height: 1024, scale: 2, mobile: true, cpu: 2, p95: 20},
   phone: {width: 360, height: 800, scale: 3, mobile: true, cpu: 4, p95: 20}
 };
+const MAX_OTHER_LOAD = 30;   // per cent of the processor used by other programs; above this a timing means nothing
+/* sampled just before a run, while our own browser is not yet open */
+async function processorLoad(ms = 3000) {
+  const read = () => cpus().reduce((a, c) => { const t = Object.values(c.times).reduce((x, y) => x + y, 0); return [a[0] + c.times.idle, a[1] + t]; }, [0, 0]);
+  const a = read(); await sleep(ms); const b = read();
+  return Math.round(100 * (1 - (b[0] - a[0]) / Math.max(1, b[1] - a[1])));
+}
 const LIMIT = {task: 50, tap: 100, cls: 0.1, heapMB: 2, nodes: 200, listeners: 20};
 
 /* ---------- recorder that runs inside the page ---------- */
@@ -46,6 +53,11 @@ async function launch(cfg) {
     "--disable-extensions", "--disable-background-timer-throttling", `--window-size=${cfg.width},${cfg.height}`, "about:blank"], {stdio: "ignore"});
   let port;
   for (let i = 0; i < 150 && !port; i++) { await sleep(100); try { port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch {} }
+  /* never leave a test browser behind */
+  const kill = () => { try { child.kill(); } catch {} };
+  process.once("exit", kill);
+  for (const sig of ["SIGINT", "SIGTERM"]) process.once(sig, () => { kill(); process.exit(130); });
+  const watchdog = setTimeout(() => { console.error("time-out: closing the test browser"); kill(); process.exit(2); }, 380000);
   if (!port) { child.kill(); throw new Error("Chrome did not start"); }
   let target;
   for (let i = 0; i < 50 && !target; i++) { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === "page"); if (!target) await sleep(100); }
@@ -101,7 +113,7 @@ async function launch(cfg) {
     },
     async close() {
       try { await Promise.race([send("Browser.close"), sleep(3000)]); } catch {}
-      ws.close(); await sleep(500); child.kill();
+      clearTimeout(watchdog); ws.close(); await sleep(500); child.kill();
       try { rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200}); } catch {}
     }
   };
@@ -349,6 +361,14 @@ function culprits(m) {
   return out.join("  ");
 }
 
+const loads_ = [];
+async function measured(file, setup, opts) {
+  const load = await processorLoad(), freeGB = +(freemem() / 1073741824).toFixed(1);
+  loads_.push(load);
+  console.error(`  processor busy ${load}% with other programs, ${freeGB} GB memory free${load > MAX_OTHER_LOAD ? "  (too busy)" : ""}`);
+  return {...child(file, setup, opts), machine: {load, freeGB}};
+}
+
 function child(file, setup, opts) {
   const out = join(mkdtempSync(join(process.env.PERF_PROFILE || tmpdir(), "em-perfout-")), "r.json");
   try {
@@ -385,18 +405,18 @@ try {
     for (const [name, add] of Object.entries(variants)) {
       const f = join(work, "v.html");
       writeFileSync(f, html.replace(/<\/body>(?![\s\S]*<\/body>)/, () => add + "</body>"));
-      const r = child(f, "laptop", {onlyScroll: true});
+      const r = await measured(f, "laptop", {onlyScroll: true});
       const s = summarise(r.cases["scroll down to footer"][0]);
       console.log(`  ${name.padEnd(34)} median ${f1(s.median)} ms  p95 ${f1(s.p95)}  over20 ${f1(s.over20)}%  longest task ${Math.round(s.long)} ms  dropped frames ${f1(s.dropped)}%`);
     }
   } else if (args.includes("--drum")) {
-    for (const setup of (flag("--setups") || "laptop,phone").split(",")) printDrum(setup, child(snapshot, setup, {drum: true}));
+    for (const setup of (flag("--setups") || "laptop,phone").split(",")) { const d = await measured(snapshot, setup, {drum: true}); delete d.machine; printDrum(setup, d); }
   } else {
     let failed = 0; const all = {page: {bytes: statSync(snapshot).size}};
     console.log(`page size ${(all.page.bytes / 1048576).toFixed(2)} MB (one file; web fonts extra). File opened from this PC, so load times leave out the network.`);
     for (const setup of (flag("--setups") || "laptop,tablet,phone").split(",")) {
       const cfg = SETUPS[setup], results = [];
-      for (let i = 0; i < runs; i++) { console.error(`  ... ${setup} run ${i + 1} of ${runs}`); results.push(child(snapshot, setup, {memory: i === 0})); }
+      for (let i = 0; i < runs; i++) { console.error(`  ... ${setup} run ${i + 1} of ${runs}`); results.push(await measured(snapshot, setup, {memory: i === 0})); }
       console.log(`\n=== ${setup.toUpperCase()} ${cfg.width}x${cfg.height} @${cfg.scale}x${cfg.mobile ? " touch" : ""}, CPU ${cfg.cpu}x slower; middle of ${runs} runs ===`);
       console.log("case                        median   p95  worst  >20ms  task  tap-to-paint  shift  dropped  result");
       const rows = [];
@@ -429,12 +449,16 @@ try {
       const errs = [...new Set(results.flatMap(r => r.extra.errors))];
       if (errs.length) console.log("script errors: " + errs.join(" | "));
       failed += (loadShift >= LIMIT.cls) + leak + !!errs.length;
-      const drum = child(snapshot, setup, {drum: true});
+      const drum = await measured(snapshot, setup, {drum: true});
+      delete drum.machine;
       printDrum(setup, drum);
       all[setup] = {rows, loads, memory: mem, drum};
     }
+    const busy = Math.max(...loads_) > MAX_OTHER_LOAD;
+    all.machine = {otherLoadPercentBeforeEachRun: loads_, busy, note: busy ? "machine was busy: timings are not reliable, repeat" : "machine was quiet"};
     if (jsonOut) writeFileSync(jsonOut, JSON.stringify(all, null, 1));
-    console.log(`\n${failed ? "FAIL: " + failed + " target(s) missed" : "PASS: all targets met"}`);
-    process.exitCode = failed ? 1 : 0;
+    console.log("\nprocessor load from other programs before each run: " + loads_.join("%, ") + "%");
+    if (busy) { console.log("NO VERDICT: machine was busy (over " + MAX_OTHER_LOAD + "%). Repeat when it is quiet."); process.exitCode = 3; }
+    else { console.log(failed ? "FAIL: " + failed + " target(s) missed" : "PASS: all targets met"); process.exitCode = failed ? 1 : 0; }
   }
 } finally { rmSync(work, {recursive: true, force: true}); }

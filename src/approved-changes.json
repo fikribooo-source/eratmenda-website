@@ -1,0 +1,46 @@
+{
+ "note": "Changes the owner approved after the redesign began. inventory.json stays the record of the OLD site; check.mjs applies only these, so any other difference still fails. Each 'from' must match a whole piece of old text exactly.",
+ "text": {
+  "en": {
+   "Self-service laundry open 24/7, meals from EM Fastfood and parcel forwarding from Malaysia — all at one address in Telisai, Brunei.": "Self-service laundry open 24/7, meals from EM Fastfood and parcel forwarding from Malaysia, all in Telisai, Brunei.",
+   "EM Parcel Services — Telisai": "EM Parcel Services, Telisai",
+   "EM Parcel Services — Keramut": "EM Parcel Services, Keramut",
+   "Eratmenda Enterprise — home": "Eratmenda Enterprise, home",
+   "Eratmenda Enterprise — laundry, food and cross-border parcel services in Brunei Darussalam.": "Eratmenda Enterprise: laundry, food and cross-border parcel services in Brunei Darussalam."
+  },
+  "ms": {
+   "Dobi layan diri dibuka 24 jam, makanan dari EM Fastfood dan penghantaran parsel dari Malaysia — semuanya di satu alamat di Telisai, Brunei.": "Dobi layan diri dibuka 24 jam, makanan dari EM Fastfood dan penghantaran parsel dari Malaysia, semuanya di Telisai, Brunei.",
+   "EM Parcel Services — Telisai": "EM Parcel Services, Telisai",
+   "EM Parcel Services — Keramut": "EM Parcel Services, Keramut",
+   "Eratmenda Enterprise — home": "Eratmenda Enterprise, home",
+   "Eratmenda Enterprise — dobi layan diri, makanan dan penghantaran parsel dari Malaysia di Telisai, Brunei Darussalam.": "Eratmenda Enterprise: dobi layan diri, makanan dan penghantaran parsel dari Malaysia di Telisai, Brunei Darussalam."
+  }
+ },
+ "translations": {
+  "remove": [
+   "Self-service laundry open 24/7, meals from EM Fastfood and parcel forwarding from Malaysia — all at one address in Telisai, Brunei."
+  ],
+  "add": {
+   "Self-service laundry open 24/7, meals from EM Fastfood and parcel forwarding from Malaysia, all in Telisai, Brunei.": "Dobi layan diri dibuka 24 jam, makanan dari EM Fastfood dan penghantaran parsel dari Malaysia, semuanya di Telisai, Brunei."
+  }
+ },
+ "rules": {
+  "noEmDashInVisibleText": true,
+  "eatPictureGround": "#ff8a00",
+  "emptyLaundryPrice": "Price to be confirmed",
+  "siteAddress": "https://fikribooo-source.github.io/eratmenda-website/",
+  "oldAccountNeverAppears": "farullah159-cp",
+  "movesToAboutOnShortWindows": [
+   "Self-service laundry open 24/7, meals from EM Fastfood and parcel forwarding from Malaysia, all in Telisai, Brunei.",
+   "See What We Offer",
+   "Get in Touch"
+  ],
+  "bannedPictures": {
+   "why": "Owner: no real photos yet. Nothing may come from 'lamb chop.jpg'.",
+   "sha1": [
+    "7150b57df8b204fd4e40eae34df7b844751f6439"
+   ],
+   "signatures": []
+  }
+ }
+}

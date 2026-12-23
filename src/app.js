@@ -15,7 +15,7 @@ const MS_TXT={
 "Your everyday stop in Telisai": "Untuk keperluan harian anda di Telisai",
 "Wash. Eat. Collect.": "Cuci. Makan. Ambil.",
 "All in one stop.": "Semua di satu tempat.",
-"Self-service laundry open 24/7, meals from EM Fastfood and parcel forwarding from Malaysia — all at one address in Telisai, Brunei.": "Dobi layan diri dibuka 24 jam, makanan dari EM Fastfood dan penghantaran parsel dari Malaysia — semuanya di satu alamat di Telisai, Brunei.",
+"Self-service laundry open 24/7, meals from EM Fastfood and parcel forwarding from Malaysia, all in Telisai, Brunei.": "Dobi layan diri dibuka 24 jam, makanan dari EM Fastfood dan penghantaran parsel dari Malaysia, semuanya di Telisai, Brunei.",
 "See What We Offer": "Lihat Perkhidmatan Kami",
 "Get in Touch": "Hubungi Kami",
 "Opening hours": "Waktu operasi",
@@ -198,7 +198,7 @@ function applyStatic(){
   const y=document.getElementById("year");if(y)y.textContent=new Date().getFullYear();
   document.title=lang==="ms"?"Eratmenda Enterprise | Laman Web Rasmi":"Eratmenda Enterprise | Official Website";
   const md=document.querySelector('meta[name="description"]');
-  if(md)md.content=lang==="ms"?"Eratmenda Enterprise — dobi layan diri, makanan dan penghantaran parsel dari Malaysia di Telisai, Brunei Darussalam.":"Eratmenda Enterprise — laundry, food and cross-border parcel services in Brunei Darussalam.";
+  if(md)md.content=lang==="ms"?"Eratmenda Enterprise: dobi layan diri, makanan dan penghantaran parsel dari Malaysia di Telisai, Brunei Darussalam.":"Eratmenda Enterprise: laundry, food and cross-border parcel services in Brunei Darussalam.";
   const ms_=document.getElementById("menuSearch");if(ms_)ms_.placeholder=lang==="ms"?"Cari dalam menu…":"Search the menu…";
   const mt=document.getElementById("menuToggle");if(mt)mt.setAttribute("aria-label",lang==="ms"?"Buka menu":"Open menu");
   document.querySelectorAll(".lang-switch button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
@@ -740,16 +740,18 @@ function renderMenuArt(){
   const photo=menuQuery.trim()||menuFilter==="All"?"":categoryPhoto(menuFilter);
   const art=photo?"":icon("art-menu-"+slug)||icon("art-menu-all");
   const mode=photo?"photo":art?"art":"none";
-  const key=photo?[menuFilter,tr(menuFilter),photo.length,photo.slice(-48)].join("|"):"art:"+slug;
+  const key=photo?[menuFilter,tr(menuFilter),photo.length,photo.slice(-48)].join("|"):"art:"+slug+"|"+tr(menuFilter);
   if(box.dataset.art===mode&&box._key===key)return;
   box._key=key;box.dataset.art=mode;box.dataset.slug=slug;
-  if(!photo){box.innerHTML=art;return}
+  if(!photo){box.innerHTML=art;const drawn=box.querySelector("img");if(drawn&&slug!=="all")drawn.alt=tr(menuFilter);return}
   const img=document.createElement("img");img.className="menu-photo";img.alt=tr(menuFilter);img.src=photo;
   box.replaceChildren(img);
 }
+/* The menu opens on the first category that has the owner's photo; with no photos, on the first category. */
+const startCategory=cats=>cats.find(c=>categoryPhoto(c))||cats[0]||"All";
 function renderMenu(){
   const cats=[...new Set(menuItems.map(i=>i.category))];
-  if(menuFilter===null)menuFilter=cats[0]||"All";if(menuFilter!=="All"&&!cats.includes(menuFilter))menuFilter=cats[0]||"All";
+  if(menuFilter===null||(menuFilter!=="All"&&!cats.includes(menuFilter)))menuFilter=startCategory(cats);
   const filters=$("menuFilters");
   if(filters){
     const had=filters.contains(document.activeElement);
@@ -770,7 +772,7 @@ function renderMenu(){
 /* ---------------- Laundry prices and load estimate ---------------- */
 const load={washer:null,dryer:null,extra:0};  /* washer:{row,col}  dryer:{row} */
 const MAX_EXTRA=10;
-const dollars=n=>blank(n)?"—":"$"+Number(n).toFixed(2);
+const dollars=n=>blank(n)?tr("Price to be confirmed"):"$"+Number(n).toFixed(2);
 /* Pure: adds up the chosen prices. Works in cents so totals stay exact. */
 function estimateLoad(prices,sel){
   const cents=n=>blank(n)||isNaN(n)?null:Math.round(Number(n)*100);
@@ -810,14 +812,14 @@ function renderEstimate(){
 function isPicked(kind,row,col){const s=load[kind];return !!s&&s.row===row&&(kind==="dryer"||s.col===col)}
 function renderLaundry(){
   const L=laundryPrices,w=L.washer,d=L.dryer;
-  const pick=(kind,row,col,price,label)=>blank(price)?"—":`<button type="button" class="lp-pick" aria-pressed="${isPicked(kind,row,col)}" data-kind="${kind}" data-row="${row}" data-col="${col}" aria-label="${esc(label+", "+dollars(price))}">${dollars(price)}</button>`;
+  const pick=(kind,row,col,price,label)=>blank(price)?esc(dollars(price)):`<button type="button" class="lp-pick" aria-pressed="${isPicked(kind,row,col)}" data-kind="${kind}" data-row="${row}" data-col="${col}" aria-label="${esc(label+", "+dollars(price))}">${dollars(price)}</button>`;
   const title=(en,ms)=>lang==="ms"?`${ms} <small>${en}</small>`:`${en} <small>${ms}</small>`;
   const had=$("laundryPriceList")?.contains(document.activeElement)?{...document.activeElement.dataset}:null;
   setHTML("laundryPriceList",`
   <div class="lp lp-washer"><h3>${title("Washer","Mesin Basuh")}</h3><div class="lp-scroll"><table class="lp-table"><thead><tr><th>${esc(tr("Size"))}</th>${w.temps.map(t=>`<th>${esc(tr(t))}</th>`).join("")}</tr></thead>
   <tbody>${w.rows.map((r,n)=>`<tr><td>${esc(r.size)}</td>${w.temps.map((t,k)=>`<td>${pick("washer",n,k,r.prices[k],[tr("Washer"),r.size,tr(t)].join(" "))}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
   <div class="lp lp-dryer"><h3>${title("Dryer","Mesin Pengering")}</h3><div class="lp-scroll"><table class="lp-table"><thead><tr><th>${esc(tr("Size"))}</th><th>${esc(tr("Time"))}</th><th>${esc(tr("Price"))}</th></tr></thead>
-  <tbody>${d.rows.map((r,n)=>`<tr><td rowspan="2">${esc(r.size)}</td><td>${esc(tr(r.time))}</td><td>${pick("dryer",n,0,r.price,[tr("Dryer"),r.size,tr(r.time)].join(" "))}</td></tr><tr class="lp-extra"><td>${esc(tr(r.extra))}</td><td>+${dollars(r.extraPrice)}</td></tr>`).join("")}</tbody></table></div></div>
+  <tbody>${d.rows.map((r,n)=>`<tr><td rowspan="2">${esc(r.size)}</td><td>${esc(tr(r.time))}</td><td>${pick("dryer",n,0,r.price,[tr("Dryer"),r.size,tr(r.time)].join(" "))}</td></tr><tr class="lp-extra"><td>${esc(tr(r.extra))}</td><td>${blank(r.extraPrice)?"":"+"}${esc(dollars(r.extraPrice))}</td></tr>`).join("")}</tbody></table></div></div>
   ${L.freeNote?`<div class="lp-free">${esc(tr(L.freeNote))}</div>`:""}
   <p class="lp-unit">${esc(tr("All prices are in Brunei Dollars (BND)."))}</p>`);
   if(had&&had.kind)$("laundryPriceList").querySelector(`[data-kind="${had.kind}"][data-row="${had.row}"][data-col="${had.col}"]`)?.focus({preventScroll:true});
