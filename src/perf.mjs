@@ -152,10 +152,11 @@ async function oneRun(file, setup, {memory, onlyScroll}) {
     extra.load.openingShift = loadStuff.shifts.filter(s => !s.input).reduce((a, s) => a + s.v, 0);
     extra.load.shiftSources = [...new Set(loadStuff.shifts.filter(s => s.v > 0.01).map(s => s.what))];
 
+    /* a finger can only travel one screen, so long scrolls use the wheel source on every device */
     const scroll = async (down, speed) => {
       const dist = await b.run(d => d ? document.documentElement.scrollHeight - innerHeight - scrollY : scrollY, down);
       await b.send("Input.synthesizeScrollGesture", {x: Math.round(cfg.width / 2), y: Math.round(cfg.height * (touch ? (down ? .75 : .3) : .5)),
-        yDistance: (down ? -1 : 1) * (dist + 100), speed, preventFling: true, gestureSourceType: touch ? "touch" : "mouse"});
+        yDistance: (down ? -1 : 1) * (dist + 100), speed, preventFling: true, gestureSourceType: "mouse"});
     };
     const where = () => b.run(() => Math.round(scrollY / (document.documentElement.scrollHeight - innerHeight) * 100));
     await measure("scroll down to footer", async () => { await scroll(true, 1600); await sleep(300); const at = await where(); return at < 95 ? "STOPPED at " + at + "%" : ""; }, {trace: true});
@@ -228,7 +229,7 @@ async function oneRun(file, setup, {memory, onlyScroll}) {
 
 /* ---------- the washing-machine drum: is it even, and what does it repaint? ----------
    Frame time alone misses choppiness: a drum can hit 60 frames a second and still stand still, then jump. */
-const DRUM = process.env.PERF_DRUM || ".door-dial";
+const DRUM = process.env.PERF_DRUM || ".dial-turn";
 const startDrum = sel => {
   const el = document.querySelector(sel), S = window.__d = {rows: [], on: true};
   const angle = () => { const c = getComputedStyle(el), m = c.transform.match(/matrix\(([^)]+)\)/); let a = 0;
@@ -299,7 +300,7 @@ async function drumRun(file, setup) {
     const record = async action => { await b.run(startDrum, DRUM); await action(); await sleep(700); return b.run(stopDrum); };
     const top = () => b.run(async () => { scrollTo({top: 0, behavior: "instant"}); await new Promise(r => setTimeout(r, 1500)); });
     const steady = () => b.send("Input.synthesizeScrollGesture", {x: Math.round(cfg.width / 2), y: Math.round(cfg.height * .7), yDistance: -cfg.height * 1.6,
-      speed: 500, preventFling: true, gestureSourceType: cfg.mobile ? "touch" : "mouse"});
+      speed: 500, preventFling: true, gestureSourceType: "mouse"});
     const notches = async () => { for (let i = 0; i < 10; i++) { await b.send("Input.dispatchMouseEvent", {type: "mouseWheel", x: Math.round(cfg.width / 2), y: Math.round(cfg.height * .7), deltaX: 0, deltaY: 120}); await sleep(220); } };
     const turn = () => b.run(() => document.querySelector('.word[data-go="1"]')?.click());
     const cases = {"steady scroll": steady, ...(cfg.mobile ? {} : {"wheel notches (120 px)": notches}), "word tap (turn to Eat)": turn};
@@ -397,12 +398,12 @@ async function motionRun(file, name) {
     await b.goto(pathToFileURL(file).href + "?lang=en");
     await sleep(4000);
     const geo = await b.run(() => { const t = document.querySelector("#heroTrack"); return {hero: Math.round((t || document.querySelector("#home")).getBoundingClientRect().height), page: document.documentElement.scrollHeight, drum: !!document.querySelector(".door-dial")}; });
-    const curve = await b.run(referenceCurve, ".door-dial", formula, geo.hero);
+    const curve = await b.run(referenceCurve, DRUM, formula, geo.hero);
     out.reference = formula ? "the build's own scroll-to-angle rule" : "angle read at rest at each scroll position";
     out.turnRange = Math.max(...curve.map(c => c[1])) - Math.min(...curve.map(c => c[1]));
     const x = Math.round(cfg.width / 2), yy = Math.round(cfg.height * .75), kind = cfg.mobile ? "touch" : "mouse";
     const top = async () => { await b.run(() => scrollTo({top: 0, behavior: "instant"})); await sleep(1200); };
-    const record = async action => { await top(); await b.run(startMotion, ".door-dial"); await action(); await sleep(600); return b.run(stopMotion); };
+    const record = async action => { await top(); await b.run(startMotion, DRUM); await action(); await sleep(600); return b.run(stopMotion); };
     const notches = gap => async () => { const n = Math.min(14, Math.ceil(geo.hero * .6 / 120)); for (let i = 0; i < n; i++) { await b.send("Input.dispatchMouseEvent", {type: "mouseWheel", x, y: yy, deltaX: 0, deltaY: 120}); await sleep(gap); } };
     /* a finger can only travel one screen, so touch flicks are repeated swipes; long steady scrolls use the wheel source on every device */
     const gesture = (dist, speed, fling, source = "mouse", y = yy) => b.send("Input.synthesizeScrollGesture", {x, y, yDistance: -Math.round(dist), speed, preventFling: !fling, gestureSourceType: source});
@@ -505,7 +506,7 @@ function culprits(m) {
 
 const loads_ = [];
 async function measured(file, setup, opts) {
-  const load = await processorLoad(), freeGB = +(freemem() / 1073741824).toFixed(1);
+  const load = await quietLoad(60000), freeGB = +(freemem() / 1073741824).toFixed(1);
   loads_.push(load);
   console.error(`  processor busy ${load}% with other programs, ${freeGB} GB memory free${load > MAX_OTHER_LOAD ? "  (too busy)" : ""}`);
   return {...child(file, setup, opts), machine: {load, freeGB}};

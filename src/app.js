@@ -571,7 +571,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "BND " + Number(n).toFixed(2);
 /* safe text for the page, with a time or a time range kept on one line ("12:00 PM – 2:00 PM"); the saved text is not changed */
-const withTimes=s=>esc(s).replace(/\d{1,2}:\d{2} [AP]M(?: ?[–-] ?\d{1,2}:\d{2} [AP]M)?/gi,"<nobr>$&</nobr>");
+const withTimes=s=>esc(s).replace(/\d{1,2}:\d{2}\s[AP]M(?:\s?[–-]\s?\d{1,2}:\d{2}\s[AP]M)?/gi,"<nobr>$&</nobr>");
 const setText=(id,v)=>{const e=$(id);if(e)e.innerHTML=withTimes(v)};
 const setHTML=(id,v)=>{const e=$(id);if(e)e.innerHTML=v};
 const emit=(name,detail)=>document.dispatchEvent(new CustomEvent(name,{detail}));
