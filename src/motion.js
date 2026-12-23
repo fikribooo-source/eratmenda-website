@@ -1,6 +1,7 @@
 /* Movement for the page. Nothing here holds content: if this script stops, the page still shows everything.
-   Smoothness rules: one frame loop for everything that follows the scroll or a finger, asleep when nothing moves;
-   sizes are measured once and again only when the page changes size; frames write transform and opacity, nothing else. */
+   How it stays smooth: whatever follows the scroll is a scroll-driven animation in the stylesheet, run by the browser itself.
+   This script only switches the discrete things (which word, which hours, which section) and starts short animations on a press.
+   Browsers without scroll-driven animations get the same positions from follow(), one small write per frame while the page moves. */
 (function(){
 "use strict";
 const root=document.documentElement,one=(s,r=document)=>r.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -10,24 +11,16 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const part=(name,fn)=>{try{fn()}catch(e){console.warn("motion: "+name+" is off",e)}};
 const play=(el,frames,opts)=>{if(el&&!calm()&&el.animate)return el.animate(frames,{easing:"cubic-bezier(.2,.8,.2,1)",...opts})};
 
-/* ---------- the shared loop ----------
-   A mover is {measure(), step(dt, y) -> true while it still moves}. dt is in seconds, so 60 and 120 Hz screens feel the same. */
-const movers=[];let frame=0,last=0,scrolled=0,dir=1,lastY=scrollY,jump=true;
-const wake=()=>{if(!frame){last=0;frame=requestAnimationFrame(tick)}};
-function tick(now){
-  const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;
-  const y=scrollY;if(y!==lastY){dir=y>lastY?1:-1;lastY=y}
-  let busy=now-scrolled<400;
-  for(const m of movers)if(m.step(dt,y,now))busy=true;
-  jump=false;
-  frame=busy?requestAnimationFrame(tick):0;
-}
-const idleFor=now=>now-scrolled;
-addEventListener("scroll",()=>{scrolled=performance.now();wake()},{passive:true});
-const measureAll=()=>{movers.forEach(m=>m.measure&&m.measure());jump=true;wake()};
-/* links inside the page jump straight to their section; nothing in between plays */
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)jump=true},true);
-addEventListener("hashchange",()=>{jump=true;wake()});
+const NATIVE=!!(window.CSS&&CSS.supports&&CSS.supports("animation-timeline:view()")&&CSS.supports("timeline-scope:--a"));
+/* ---------- one listener for the scroll ----------
+   A part is {measure(), scroll(y), stop()}. Sizes are read in measure() only. */
+const parts=[];let queued=0,stopTimer=0,moving=false;
+const pass=()=>{queued=0;const y=scrollY;for(const p of parts)if(p.scroll)p.scroll(y)};
+const wake=()=>{if(!queued)queued=requestAnimationFrame(pass)};
+const stopped=()=>{moving=false;for(const p of parts)if(p.stop)p.stop();if(due){due=false;measureAll()}};
+let due=false;
+addEventListener("scroll",()=>{moving=true;clearTimeout(stopTimer);stopTimer=setTimeout(stopped,320);wake()},{passive:true});
+function measureAll(){for(const p of parts)if(p.measure)p.measure();wake()}
 calmQuery.addEventListener("change",measureAll);
 
 /* The opening line and its two buttons sit on the first screen when there is room, otherwise on the green field below. */
@@ -43,107 +36,77 @@ part("opening line",()=>{
 });
 
 /* ---------- the door ----------
-   One number drives everything: how far the drum is turned. Wash sits at 0, Eat at 120, Collect at 240 degrees.
-   Scrolling sets where the drum should be; the drum follows with a short, time-based lag, so a mouse wheel's steps become one turn.
-   When scrolling stops part-way, the drum finishes the turn in the direction it was going. */
-const Door={index:0,out:0};
+   The drum's angle, the pictures, the water and the growing green follow the scroll by themselves (see "the pinned stretch" in the stylesheet).
+   Here: the word, the mark and the hours change with the scene, a chosen word scrolls to its stop, and a hand can turn the drum. */
+const Door={index:0};
 part("door",()=>{
-  const track=one("#heroTrack"),pin=one("#heroPin"),door=one("#door"),dial=one(".door-dial",door),water=one(".door-water",door),bloom=one(".bloom",door),about=one(".about-in"),aboutBox=one("#about");
-  const words=all(".word"),marks=all(".mark",door),cells=all(".hours-cell"),scenes=all(".scene",door),STEP=120;
-  const wrap=a=>((a+180)%360+360)%360-180;
-  /* scroll share of each stop: rest, turn, rest, turn, rest */
-  const REST=[0,.5,.95],smooth=x=>x*x*(3-2*x);
-  const angleAt=p=>p<.09?0:p<.42?STEP*smooth((p-.09)/.33):p<.56?STEP:p<.88?STEP+STEP*smooth((p-.56)/.32):2*STEP;
-  let pinned=false,top=0,turn=1,leave=1,cover=4,box={x:0,y:0};
-  let pos=0,vel=0,goal=0,lock=-1,lockTime=0,held=false,tilt=0,tiltVel=0,out=0,outGoal=0,drawn="",shown=-1;
+  const track=one("#heroTrack"),pin=one("#heroPin"),door=one("#door"),hands=all(".hand",door),about=one("#about");
+  const words=all(".word"),marks=all(".mark",door),cells=all(".hours-cell"),scenes=all(".scene",door);
+  /* the same distances as in the stylesheet, in hundredths of the screen height */
+  const STOP=[0,55,106],TURN=[[16,42],[68,94]],GREEN=[118,146],END=176;
+  let pinned=false,top=0,unit=8,shown=-1,lock=-1,mode="";
 
   function measure(){
-    const y=scrollY,t=track.getBoundingClientRect(),p=pin.getBoundingClientRect(),d=door.getBoundingClientRect();
-    const extra=t.height-p.height;pinned=!calm()&&extra>200;
-    top=t.top+y-parseFloat(getComputedStyle(root).scrollPaddingTop||0);
-    turn=extra*.62;leave=extra-turn;
+    const t=track.getBoundingClientRect(),p=pin.getBoundingClientRect(),d=door.getBoundingClientRect(),extra=t.height-p.height;
+    pinned=!calm()&&extra>200;
+    top=t.top+scrollY-parseFloat(getComputedStyle(root).scrollPaddingTop||0);unit=extra/END;
     const cx=d.left-p.left+d.width/2,cy=d.top-p.top+d.height/2;
-    cover=Math.hypot(Math.max(cx,p.width-cx),Math.max(cy,p.height-cy))/(d.width*.382)*1.03;
-    box={x:d.left+d.width/2,y:d.top+y+d.height/2,pinY:cy};
+    door.style.setProperty("--cover",(Math.hypot(Math.max(cx,p.width-cx),Math.max(cy,p.height-cy))/(d.width*.382)*1.04).toFixed(2));
+    const next=!pinned?"free":NATIVE?"native":"follow";
+    if(next!==mode){mode=next;door.classList.toggle("is-free",mode==="free"&&!calm());Follow.clear()}
   }
   function show(i){
-    if(i===shown)return;shown=Door.index=i;
+    if(i===shown)return;shown=Door.index=i;door.dataset.scene=i;
     words.forEach((w,n)=>w.setAttribute("aria-pressed",String(n===i)));
     [[marks,"is-on"],[cells,"is-current"],[scenes,"is-on"]].forEach(([set,c])=>set.forEach((el,n)=>el.classList.toggle(c,n===i)));
   }
-  function draw(){
-    dial.style.transform=`rotate3d(0,0,1,${pos.toFixed(2)}deg)`;
-    let wet=0;
-    scenes.forEach((s,i)=>{
-      const r=wrap(pos-i*STEP),seen=clamp((78-Math.abs(r))/36,0,1);
-      if(i===0)wet=seen;
-      s.style.opacity=seen.toFixed(3);
-      if(seen)s.style.transform=`rotate3d(0,0,1,${r.toFixed(2)}deg)`;
-    });
-    /* the water stays level while the drum turns, leans with it, and drains as the scene leaves */
-    water.style.opacity=wet.toFixed(3);
-    if(wet)water.style.transform=`translate3d(0,${((1-wet)*34).toFixed(2)}%,0) rotate(${tilt.toFixed(2)}deg)`;
-    const g=out*out;
-    bloom.style.opacity=clamp(out*7,0,1).toFixed(3);
-    bloom.style.transform=`scale3d(${(1+(cover-1)*g).toFixed(3)},${(1+(cover-1)*g).toFixed(3)},1)`;
-    about.style.opacity=pinned?clamp(out*5-4,0,1).toFixed(3):1;
-    aboutBox.classList.toggle("is-under",pinned&&out<.5);
+  let under=null;
+  function scroll(y){
+    if(!pinned){if(under!==false)about.classList.toggle("is-under",under=false);return}
+    const u=(y-top)/unit,now=u<(TURN[0][0]+TURN[0][1])/2?0:u<(TURN[1][0]+TURN[1][1])/2?1:2,below=u<(GREEN[0]+GREEN[1])/2;
+    if(lock<0)show(now);
+    if(below!==under)about.classList.toggle("is-under",under=below);
+    if(mode==="follow")Follow.to(u);
   }
-  function step(dt,y,now){
-    if(pinned&&!held){
-      const p=clamp((y-top)/turn,0,1),want=angleAt(p),q=(y-top-turn)/leave,open=clamp((q-.04)/.42,0,1);
-      if(lock>=0&&now-lockTime>250&&idleFor(now)>160)lock=-1;
-      if(jump){lock=-1;goal=want<60?0:want<180?120:240;pos=goal;vel=0;out=outGoal=q>.3?1:0}
-      else if(lock>=0){goal=lock*STEP;outGoal=0}
-      else{
-        const f=want%STEP/STEP,base=Math.floor(want/STEP)*STEP;
-        if(idleFor(now)>180){
-          goal=!f?want:dir>0?(f>.3?base+STEP:base):(f<.7?base:base+STEP);
-          outGoal=open>0&&open<1?(q>.3?1:0):open;
-        }else{
-          /* never turn against the way the page is moving */
-          goal=dir>0?Math.max(want,Math.min(goal,want+STEP)):Math.min(want,Math.max(goal,want-STEP));
-          if(Math.abs(goal-want)>STEP*.72)goal=want;
-          outGoal=dir>0?Math.max(open,Math.min(outGoal,open+.45)):Math.min(open,Math.max(outGoal,open-.45));
-        }
-      }
+  /* only for browsers without scroll-driven animations: a tight chase of the same curve, never backwards */
+  const Follow=(()=>{
+    const dial=one(".dial-turn",door),water=one(".door-water",door),bloom=one(".bloom",door),text=one(".about-in");
+    const clamp=(x)=>x<0?0:x>1?1:x,ease=x=>x<.5?2*x*x:1-2*(1-x)*(1-x),span=(u,a)=>clamp((u-a[0])/(a[1]-a[0]));
+    let at=null,want=0,frame=0,last=0;
+    function draw(u){
+      const pos=120*(ease(span(u,TURN[0]))+ease(span(u,TURN[1]))),mix=[1,span(u,[26.4,31.7]),span(u,[78.3,83.6])];
+      dial.style.transform="rotate("+pos.toFixed(2)+"deg)";
+      scenes.forEach((s,i)=>{s.style.transform="rotate("+(pos-i*120).toFixed(2)+"deg)";s.style.opacity=i<2&&mix[i+1]===1?0:mix[i]});
+      const w=span(u,[16,35]);water.style.transform="translateY("+(w*46).toFixed(1)+"%)";water.style.opacity=1-span(u,[30,35]);
+      const g=span(u,GREEN),c=parseFloat(door.style.getPropertyValue("--cover"))||6;
+      bloom.style.opacity=clamp(g*7);bloom.style.transform="scale("+(1+(c-1)*g*g).toFixed(3)+")";text.style.opacity=span(u,[142,148]);
     }
-    if(calm()){pos=goal;vel=tilt=0;out=outGoal;show(((Math.round(pos/STEP)%3)+3)%3);draw();return false}
-    /* following a scroll: quick and without bounce. A chosen word or a stop: a heavier drum that lands with a trace of give. */
-    const follow=pinned&&lock<0&&idleFor(now)<=180,w=follow?17:10.5,z=follow?1:.88;
-    let left=dt;
-    while(left>0){const h=Math.min(.008,left);left-=h;
-      if(!held){vel+=((goal-pos)*w*w-2*z*w*vel)*h;pos+=vel*h}else vel*=1-Math.min(1,h*9);
-      tiltVel+=(clamp(vel,-500,500)*.9-tilt*46-tiltVel*6.5)*h;tilt+=tiltVel*h;
-      out+=(outGoal-out)*(1-Math.exp(-h*13));
-    }
-    if(Math.abs(outGoal-out)<.0015)out=outGoal;
-    Door.out=out;
-    const still=!held&&Math.abs(goal-pos)<.05&&Math.abs(vel)<.8&&Math.abs(tilt)<.1&&Math.abs(tiltVel)<.8;
-    if(still){pos=goal;vel=tilt=tiltVel=0}
-    if(lock<0)show(((Math.round((held?pos:goal)/STEP)%3)+3)%3);
-    const key=pos.toFixed(2)+tilt.toFixed(2)+out.toFixed(3);
-    if(key!==drawn){drawn=key;draw()}
-    return !still||out!==outGoal;
-  }
-  /* choose a scene: the word answers at once, the drum turns the short way, the page scrolls to that scene's point */
-  function go(i){
-    show(i);
-    if(!pinned){goal=i*STEP;goal=pos+wrap(goal-pos);wake();return}
-    pos=i*STEP-wrap(i*STEP-pos);goal=i*STEP;lock=i;lockTime=performance.now();
-    scrollTo({top:Math.round(top+turn*REST[i]),behavior:calm()?"auto":"smooth"});wake();
-  }
-  words.forEach((w,i)=>w.addEventListener("click",()=>go(i)));
-  /* a hand on the page always wins over a chosen word */
-  ["wheel","touchmove"].forEach(t=>addEventListener(t,()=>{if(!held)lock=-1},{passive:true}));
+    function run(now){const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+      at=Math.abs(want-at)>40?want:at+(want-at)*(1-Math.exp(-dt*45));if(Math.abs(want-at)<.05)at=want;
+      draw(at);frame=at===want?0:requestAnimationFrame(run)}
+    return{to(u){want=Math.max(0,Math.min(END,u));if(at===null)at=want;if(!frame){last=performance.now();frame=requestAnimationFrame(run)}},
+      clear(){cancelAnimationFrame(frame);frame=0;at=null;[dial,water,bloom,text,...scenes].forEach(e=>{e.style.transform=e.style.opacity=""})}};
+  })();
 
-  /* a hand on the door: drag to turn, tap for the next scene, tap a mark on the dial for that scene */
-  let from=0,moved=0,stamp=0,cy=0;
-  const angle=e=>Math.atan2(e.clientY-cy,e.clientX-box.x)*180/Math.PI;
+  /* choose a scene: the word answers at once and the page scrolls to that scene's stop, which turns the drum */
+  function go(i){
+    show(i);if(!pinned)return;
+    lock=i;scrollTo({top:Math.ceil(top+unit*STOP[i]),behavior:"smooth"});
+    clearTimeout(go.t);go.t=setTimeout(()=>{if(!moving)free()},500);
+  }
+  const free=()=>{lock=-1;wake()};
+  words.forEach((w,i)=>w.addEventListener("click",()=>go(i)));
+  ["wheel","touchmove"].forEach(t=>addEventListener(t,()=>{if(!held&&lock>=0)free()},{passive:true}));
+
+  /* a hand on the door: drag to turn, tap for the next scene, tap a mark on the dial for that scene.
+     The hand turns a wrapper; on release the wrapper eases home while the page scrolls to the nearest scene. */
+  let held=false,box=null,from=0,turned=0,moved=0,speed=0,stamp=0,paint=0;
+  const wrap=a=>((a+180)%360+360)%360-180,angle=e=>Math.atan2(e.clientY-box.y,e.clientX-box.x)*180/Math.PI;
+  const turn=()=>{paint=0;hands.forEach(h=>h.style.transform=turned?"rotate("+turned.toFixed(1)+"deg)":"")};
   door.addEventListener("pointerdown",e=>{
     if(e.button||!e.isPrimary)return;
-    const b=door.getBoundingClientRect();cy=b.top+b.height/2;box.x=b.left+b.width/2;
-    held=true;moved=0;from=angle(e);stamp=e.timeStamp;
+    const b=door.getBoundingClientRect();box={x:b.left+b.width/2,y:b.top+b.height/2};
+    held=true;moved=turned=speed=0;from=angle(e);stamp=e.timeStamp;
   });
   addEventListener("pointermove",e=>{
     if(!held||!e.isPrimary)return;
@@ -151,22 +114,27 @@ part("door",()=>{
     if(!moved&&Math.abs(d)<3)return;
     if(!moved){try{door.setPointerCapture(e.pointerId)}catch(_){}door.classList.add("is-held")}
     from=a;moved+=Math.abs(d);if(calm())return;
-    pos+=d;vel=clamp(vel*.55+d/Math.max(8,e.timeStamp-stamp)*450,-700,700);stamp=e.timeStamp;wake();
+    /* past the first and last scene the drum gives way only a little */
+    const next=turned+d,stiff=shown===0&&next<0||shown===2&&next>0;turned+=stiff?d*.25:d;
+    speed=speed*.6+d/Math.max(8,e.timeStamp-stamp)*.4;stamp=e.timeStamp;
+    if(!paint)paint=requestAnimationFrame(turn);
   },{passive:true});
   const release=e=>{
-    if(!held||!e.isPrimary)return;held=false;door.classList.remove("is-held");
-    if(e.type==="pointercancel"&&!moved)return wake();
-    if(!moved||calm()){const m=e.target.closest&&e.target.closest(".mark");return go(m?+m.dataset.go:(shown+1)%3)}
-    go(((Math.round((pos+vel*.14)/STEP)%3)+3)%3);
+    if(!held||!e.isPrimary)return;held=false;
+    const steps=Math.max(-1,Math.min(1,Math.round((turned+speed*160)/110))),was=turned;
+    door.classList.remove("is-held");turned=0;turn();
+    if(e.type==="pointercancel")return;
+    if(!moved||calm()&&!was){const m=e.target.closest&&e.target.closest(".mark");return go(m?+m.dataset.go:(shown+1)%3)}
+    if(steps)go(Math.max(0,Math.min(2,shown+steps)));
   };
   addEventListener("pointerup",release);addEventListener("pointercancel",release);
   show(0);
-  movers.push({measure,step});
+  parts.push({measure,scroll,stop:free});
 });
 
 /* ---------- header, and the small door that follows the sections ---------- */
 part("header",()=>{
-  const btn=one("#menuToggle"),nav=one("#navLinks"),links=all("a",nav),dock=one("#dock"),bar=one("#loadEstimate");
+  const btn=one("#menuToggle"),nav=one("#navLinks"),links=all("a",nav),dock=one("#dock");
   let openAt=0;
   const isOpen=()=>nav.classList.contains("open");
   const set=(open,focus)=>{nav.classList.toggle("open",open);btn.setAttribute("aria-expanded",String(open));openAt=scrollY;if(focus)btn.focus()};
@@ -176,30 +144,27 @@ part("header",()=>{
   document.addEventListener("pointerdown",e=>{if(isOpen()&&!e.target.closest(".navbar"))set(false)});
   document.addEventListener("focusin",e=>{if(isOpen()&&!e.target.closest(".navbar"))set(false)});
 
-  const parts=links.map(a=>one(a.getAttribute("href")));
+  const secs=links.map(a=>one(a.getAttribute("href")));
   const SCENE={laundry:0,fastfood:1,parcel:2};
-  let tops=[],line=0,end=0,barH=0,barTop=0,barEnd=0,narrow=false,cur=-2,scene=0,state="";
+  let tops=[],line=0,end=0,cur=-2,scene=0,state="",idle=false;
   function measure(){
-    const y=scrollY;tops=parts.map(s=>s?s.getBoundingClientRect().top+y:1e9);
+    const y=scrollY;tops=secs.map(s=>s?s.getBoundingClientRect().top+y:1e9);
     line=innerHeight*.35;end=document.body.scrollHeight-innerHeight;
-    narrow=innerWidth<=900;const l=one(".laundry-grid").getBoundingClientRect();
-    barH=narrow?bar.offsetHeight:0;barTop=l.top+y;barEnd=l.bottom+y;
   }
-  function step(dt,y,now){
+  function scroll(y){
     if(isOpen()&&Math.abs(y-openAt)>24)set(false);
     let c=-1;for(let i=0;i<tops.length;i++)if(tops[i]<=y+line)c=i;
     if(c!==cur){cur=c;links.forEach((a,i)=>{a.classList.toggle("active",i===c);i===c?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")})}
-    const id=c<0?"":parts[c].id;if(id in SCENE)scene=SCENE[id];else if(c<0)scene=Door.index;
-    const on=y>tops[0]-90,idle=idleFor(now)>380,atEnd=y>end-260,up=barH&&y+innerHeight>barTop+200&&y<barEnd-innerHeight*.5;
-    const s=[on,idle,atEnd,up,scene].join();
+    const id=c<0?"":secs[c].id;if(id in SCENE)scene=SCENE[id];else if(c<0)scene=Door.index;
+    const on=y>tops[0]-90,atEnd=y>end-260;
+    const s=[on,idle,atEnd,scene].join();
     if(s!==state){state=s;
       dock.classList.toggle("is-on",on);dock.classList.toggle("is-idle",idle);dock.classList.toggle("is-end",atEnd);
-      dock.dataset.scene=scene;dock.style.setProperty("--lift",up?-barH+"px":"0px")}
-    return false;
+      dock.dataset.scene=scene}
   }
-  document.addEventListener("em:load",()=>requestAnimationFrame(()=>{barH=narrow?bar.offsetHeight:0;state="";wake()}));
-  dock.addEventListener("click",()=>{jump=true;scrollTo({top:0,behavior:"instant"});one(".brand").focus({preventScroll:true})});
-  movers.push({measure,step});
+  let rest=0;addEventListener("scroll",()=>{idle=false;clearTimeout(rest)},{passive:true});
+  dock.addEventListener("click",()=>{scrollTo({top:0,behavior:"instant"});one(".brand").focus({preventScroll:true})});
+  parts.push({measure,scroll,stop(){clearTimeout(rest);rest=setTimeout(()=>{idle=true;wake()},1500)}});
 });
 
 /* ---------- businesses: sliding doors ---------- */
@@ -217,54 +182,21 @@ part("shopfront",()=>{
       one(".text-link",bay).click();
     });
   });
+  parts.push({measure(){
+    if(!wide.matches)return;const W=front.clientWidth;
+    bays.forEach(b=>{const v=one(".bay-visual",b),h=v.clientHeight-34;b.style.setProperty("--small",(Math.min(W*.24-36,h)/Math.min(W*.52-44,h)).toFixed(3))});
+  }});
 });
 
-/* ---------- laundry: the machine shows what was chosen ---------- */
-part("machine",()=>{
-  const box=one("#machine"),grid=one(".laundry-grid"),towels=one(".m-towels",box);
-  let was={washer:null,dryer:null,temp:null,extra:0,total:0},spin=null;
-  document.addEventListener("em:load",e=>{
-    const d=e.detail||{},had=was;was={washer:d.washer??null,dryer:d.dryer??null,temp:d.temp||null,extra:d.extra||0,total:d.total||0};
-    const any=was.washer!==null||was.dryer!==null;
-    grid.classList.toggle("has-load",any);
-    const dryNow=was.dryer!==null&&(was.dryer!==had.dryer||was.extra!==had.extra),washNow=was.washer!==null&&(was.washer!==had.washer||was.temp!==had.temp);
-    const mode=washNow?"wash":dryNow?"dry":was.washer!==null&&box.classList.contains("is-wash")?"wash":was.dryer!==null?"dry":was.washer!==null?"wash":"";
-    box.classList.toggle("is-wash",mode==="wash");box.classList.toggle("is-dry",mode==="dry");
-    if(was.temp)box.dataset.temp=was.temp.toLowerCase();else delete box.dataset.temp;
-    if(dryNow){if(spin)spin.cancel();spin=play(towels,[{transform:"rotate(-250deg)"},{transform:"rotate(0deg)"}],{duration:1100,easing:"cubic-bezier(.25,.6,.25,1)"})}
-    if(was.total&&was.total!==had.total)play(one("#loadEstimate .est-total strong"),[{transform:"translateY(-8px)",opacity:.3},{transform:"none",opacity:1}],{duration:190});
-  });
-});
-
-/* ---------- menu: a photo for the category, or its name printed large ---------- */
+/* ---------- menu: the dish slides in ---------- */
 part("menu",()=>{
-  const stage=one("#menuStage"),art=one("#menuArt"),word=one("#menuWord"),grid=one("#foodGrid"),bar=one("#menuFilters");
-  const pen=document.createElement("canvas").getContext("2d");
-  let W=0,H=0,name="",label="",cat=null;
-  function fit(){
-    const b=one("b",word);if(!b||!W)return;
-    pen.font='800 100px "Red Hat Display","Segoe UI",Arial,sans-serif';
-    const lines=[...b.children].map(s=>s.textContent),widest=Math.max(...lines.map(t=>pen.measureText(t).width*(1-.06*t.length*.45*100/pen.measureText(t).width)));
-    b.style.fontSize=Math.floor(Math.min(W*.86/widest*100,H*.62/lines.length/.84,300))+"px";
-  }
-  function print(text){
-    if(text===label)return;label=text;
-    const b=document.createElement("b"),i=document.createElement("i");
-    /* long names break into two lines; a long search is cut */
-    const words=text.split(" ").reduce((l,w)=>{const p=l[l.length-1];p&&(p+" "+w).length<=6?l[l.length-1]=p+" "+w:l.push(w);return l},[]).slice(0,3);
-    words.forEach(w=>{const s=document.createElement("span");s.textContent=w.slice(0,14);b.append(s)});
-    i.textContent=(text+" ").repeat(Math.ceil(1500/(text.length+1)));
-    word.replaceChildren(i,b);fit();
-  }
+  const stage=one("#menuStage"),art=one("#menuArt"),grid=one("#foodGrid"),bar=one("#menuFilters");
+  let shown=null;
   document.addEventListener("em:menu",e=>{
-    const d=e.detail||{},q=(d.query||"").trim(),chip=one('[aria-pressed="true"]',bar),wide=!!q||d.category==="All";
-    grid.classList.toggle("is-wide",wide);
-    print(q||(chip?chip.textContent:d.category||""));
-    const now=q?"?":d.category;
-    if(cat!==null&&now!==cat){
-      play(art.firstElementChild||one("b",word),[{transform:art.firstElementChild?"scale(1.06)":"translate3d(0,24px,0)",opacity:0},{transform:"none",opacity:1}],{duration:260});
-    }
-    cat=now;
+    const d=e.detail||{},q=(d.query||"").trim(),now=art.dataset.art+"/"+art.dataset.slug;
+    grid.classList.toggle("is-wide",!!q||d.category==="All");
+    if(shown!==null&&now!==shown)play(art.firstElementChild,[{transform:"translateX(9%) rotate(5deg)",opacity:0},{opacity:1,offset:.4},{transform:"none",opacity:1}],{duration:340});
+    shown=now;
   });
   bar.addEventListener("click",e=>{const chip=e.target.closest(".chip")||one('[aria-pressed="true"]',bar);if(!chip)return;
     requestAnimationFrame(()=>{
@@ -274,65 +206,87 @@ part("menu",()=>{
       const on=one('[aria-pressed="true"]',bar);
       if(on&&bar.scrollWidth>bar.clientWidth)bar.scrollTo({left:on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2,behavior:calm()?"auto":"smooth"});
     })});
-  movers.push({measure(){W=stage.clientWidth;H=stage.clientHeight;fit()},step(){return false}});
 });
 
-/* ---------- parcel route: the parcel comes in with the scroll, then goes where you send it ---------- */
+/* ---------- parcel route: the parcel comes in with the scroll (stylesheet), then goes where you send it (one animation along the road) ---------- */
 part("route",()=>{
-  const route=one("#route"),parcel=one("#routeParcel"),cards=all(".collect-card"),road=one(".road",route);
-  const wide=matchMedia("(min-width:901px)"),PATHS={};
-  one(".road",route).querySelectorAll("g[data-to]").forEach(g=>PATHS[g.dataset.to]=one("path",g));
-  let lines={},fork=0,topY=0,h=1,vh=1,to="telisai",s=0,v=0,goal=0,next=null,chosen=null,ready=false,lastKey="";
+  const route=one("#route"),parcel=one("#routeParcel"),cards=all(".collect-card"),wide=matchMedia("(min-width:901px)"),ROAD={};
+  all(".road g[data-to]",route).forEach(g=>ROAD[g.dataset.to]=one("path",g));
+  const line={};let fork=0,topY=0,vh=1,chosen=null,trip=null;
+  const put=p=>{parcel.style.transform="translate("+p[0].toFixed(1)+"px,"+p[1].toFixed(1)+"px)"};
   function measure(){
-    const y=scrollY,r=route.getBoundingClientRect(),w=r.width;topY=r.top+y;h=r.height;vh=innerHeight;
+    const r=route.getBoundingClientRect(),w=r.width,h=r.height;topY=r.top+scrollY;vh=innerHeight;
     const at=el=>{const b=el.getBoundingClientRect();return[b.left-r.left+b.width/2,b.top-r.top+b.height/2]};
-    const shop=at(one(".stop-shop i",route)),miri=at(one(".stop-miri i",route));
-    cards.forEach(c=>{const k=c.dataset.point,b=c.getBoundingClientRect(),pts=[shop,miri];
-      if(wide.matches){const p=PATHS[k],L=p.getTotalLength(),stop=b.left-r.left-parcel.offsetWidth*.42;
-        for(let n=1;n<=48;n++){const q=p.getPointAtLength(L*n/48),X=q.x/1000*w;if(X>stop){pts.push([stop,q.y/600*h]);break}pts.push([X,q.y/600*h])}}
+    const shop=at(one(".stop-shop i",route)),mid=c=>{const b=c.getBoundingClientRect();return b.top-r.top+b.height/2};
+    /* where the road divides: on a phone, halfway between the two turnings */
+    const split=wide.matches?[w*.64,h/2]:[shop[0],(mid(cards[0])+mid(cards[1]))/2];
+    cards.forEach(c=>{const k=c.dataset.point,b=c.getBoundingClientRect(),pts=[shop,split];
+      if(wide.matches){const p=ROAD[k],L=p.getTotalLength(),stop=b.left-r.left-parcel.offsetWidth*.42;
+        for(let n=1;n<=40;n++){const q=p.getPointAtLength(L*n/40),x=q.x/1000*w,y=q.y/600*h;if(x>stop){pts.push([stop,y]);break}pts.push([x,y])}}
       else pts.push([shop[0],b.top-r.top+b.height/2],[b.left-r.left+4,b.top-r.top+b.height/2]);
       const run=[0];for(let n=1;n<pts.length;n++)run.push(run[n-1]+Math.hypot(pts[n][0]-pts[n-1][0],pts[n][1]-pts[n-1][1]));
-      lines[k]={pts,run,len:run[run.length-1]}});
-    fork=lines.telisai.run[1];
-    if(!wide.matches)route.style.setProperty("--end",Math.round(h-lines.keramut.pts[2][1]-parseFloat(getComputedStyle(cards[1],"::before").height||20)/2)+"px");
-    if(chosen){to=chosen;s=goal=lines[to].len;next=null}
-    ready=true;lastKey="";
+      line[k]={pts,run,len:run[run.length-1]}});
+    fork=line.telisai.run[1];
+    [["--x0",shop[0]],["--y0",shop[1]],["--x1",split[0]],["--y1",split[1]]].forEach(([n,v])=>parcel.style.setProperty(n,v.toFixed(1)+"px"));
+    if(!wide.matches)route.style.setProperty("--end",Math.round(h-line.keramut.pts[2][1]-(innerWidth>600?13:10))+"px");
+    if(chosen){if(trip)trip.a.cancel();trip=null;put(line[chosen].pts[line[chosen].pts.length-1])}
   }
-  function place(){
-    const l=lines[to];let n=1;while(n<l.run.length-1&&l.run[n]<s)n++;
-    const a=l.pts[n-1],b=l.pts[n],k=clamp((s-l.run[n-1])/(l.run[n]-l.run[n-1]||1),0,1);
-    const x=(a[0]+(b[0]-a[0])*k).toFixed(1),y=(a[1]+(b[1]-a[1])*k).toFixed(1),key=x+"|"+y;
-    if(key!==lastKey){lastKey=key;parcel.style.transform=`translate3d(${x}px,${y}px,0)`}
-  }
-  function step(dt,y){
-    if(!ready)return false;
-    const seen=y+vh>topY-200&&y<topY+h+200;
-    if(!chosen)goal=wide.matches?fork*clamp((y+vh*.92-topY-h*.5)/(vh*.42),0,1):clamp(y+vh*.5-topY-lines.telisai.pts[0][1],0,fork);
-    if(!seen&&!chosen||calm()||jump&&!next){s=goal;v=0;place();return false}
-    /* critically damped: gathers way, slows down, never runs past. Leaving a branch it turns round at Miri. */
-    const w=chosen?6.4:11;let left=dt;
-    while(left>0){const q=Math.min(.008,left);left-=q;v+=((goal-s)*w*w-2*w*v)*q;s+=v*q}
-    if(next&&s<=fork+6){to=next;next=null;goal=lines[to].len}
-    const still=Math.abs(goal-s)<.4&&Math.abs(v)<4&&!next;if(still){s=goal;v=0}
-    place();return !still;
+  const pointAt=(k,s)=>{const l=line[k];let n=1;while(n<l.run.length-1&&l.run[n]<s)n++;
+    const f=Math.max(0,Math.min(1,(s-l.run[n-1])/(l.run[n]-l.run[n-1]||1))),a=l.pts[n-1],b=l.pts[n];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+  /* the road between two distances on one branch, both ways */
+  const stretch=(k,from,to)=>{const l=line[k],inside=l.run.map((d,n)=>[d,l.pts[n]]).filter(([d])=>d>Math.min(from,to)+1&&d<Math.max(from,to)-1);if(to<from)inside.reverse();
+    return[[from,pointAt(k,from)],...inside,[to,pointAt(k,to)]].map(([s,p])=>({k,s,p}))};
+  function where(){
+    if(trip){const f=trip.a.effect.getComputedTiming().progress;
+      if(f!==null&&trip.a.playState==="running"){const d=f*trip.len;let n=1;while(n<trip.run.length-1&&trip.run[n]<d)n++;
+        const a=trip.way[n-1],b=trip.way[n],q=(d-trip.run[n-1])/(trip.run[n]-trip.run[n-1]||1);return{k:a.k===b.k?a.k:b.k,s:a.s+(b.s-a.s)*q}}
+      return{k:chosen,s:line[chosen].len}}
+    if(chosen)return{k:chosen,s:line[chosen].len};
+    const t=new DOMMatrixReadOnly(getComputedStyle(parcel).transform),o=line.telisai.pts[0];return{k:"telisai",s:Math.max(0,Math.min(fork,Math.hypot(t.m41-o[0],t.m42-o[1])))};
   }
   function send(k){
-    chosen=k;route.dataset.to=k;
-    cards.forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.point===k)));
-    if(k!==to&&s>fork+6){next=k;goal=fork}else{to=k;next=null;goal=lines[k].len}
-    wake();
+    const now=where(),end=line[k].len;if(chosen===k&&(!trip||now.k===k))if(!trip||trip.a.playState!=="running"||now.s>fork)return;
+    const way=now.k!==k&&now.s>fork+1?[...stretch(now.k,now.s,fork),...stretch(k,fork,end).slice(1)]:stretch(k,now.s,end);
+    chosen=k;route.dataset.to=k;cards.forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.point===k)));
+    if(trip)trip.a.cancel();trip=null;
+    parcel.classList.add("is-sent");put(way[way.length-1].p);
+    if(calm()||!parcel.animate)return;
+    const run=[0];for(let n=1;n<way.length;n++)run.push(run[n-1]+Math.hypot(way[n].p[0]-way[n-1].p[0],way[n].p[1]-way[n-1].p[1]));
+    const len=run[run.length-1];if(len<2)return;
+    const a=parcel.animate(way.map((w,n)=>({transform:"translate("+w.p[0].toFixed(1)+"px,"+w.p[1].toFixed(1)+"px)",offset:run[n]/len})),{duration:Math.max(480,Math.min(1250,380+len*.95)),easing:"cubic-bezier(.45,.05,.25,1)"});
+    trip={a,way,run,len};
   }
   cards.forEach(c=>c.addEventListener("click",()=>send(c.dataset.point)));
-  movers.push({measure,step});
+  parts.push({measure,scroll(y){
+    if(NATIVE||chosen||calm()||!line.telisai)return;
+    const[a,b]=line.telisai.pts,d=y+vh-topY,from=wide.matches?a[1]:a[1]+vh*.5,to=wide.matches?a[1]+vh*.47:b[1]+vh*.5,f=Math.max(0,Math.min(1,(d-from)/(to-from)));
+    put([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);
+  }});
 });
 
-/* sizes: once now, once when the fonts and pictures are in, and whenever the page changes size */
+/* a section's pictures are decoded while it is still a screen or two away, so nothing is unpacked in the middle of a scroll */
+part("near",()=>{
+  const address=el=>el.currentSrc||el.src||(getComputedStyle(el).backgroundImage.match(/url\("(data:[^"]+)"\)/)||[])[1],done=new Set();
+  const ready=u=>{if(!u||done.has(u))return;done.add(u);const i=new Image();i.src=u;if(i.decode)i.decode().catch(()=>{})};
+  const seen=new IntersectionObserver(list=>list.forEach(e=>{
+    e.target.classList.toggle("is-near",e.isIntersecting);
+    if(!e.isIntersecting||e.target._ready)return;e.target._ready=true;
+    const go=()=>{all('[class*="i-"],img',e.target).concat(e.target).forEach(el=>ready(address(el)));
+      if(e.target.id==="menuStage")all('template[id^="art-menu-"]').forEach(t=>{const i=t.content.querySelector("img");if(i)ready(i.getAttribute("src"))})};
+    window.requestIdleCallback?requestIdleCallback(go,{timeout:400}):go();
+  }),{rootMargin:"150% 0px"});
+  ["#shopfront","#machine","#menuStage","#route"].forEach(s=>seen.observe(one(s)));
+});
+
+/* Sizes: now, when fonts and pictures are in, and when the width changes. A height change while the page moves
+   (a phone's address bar sliding away) waits until it stops. */
 measureAll();
-let queued=0;const again=()=>{cancelAnimationFrame(queued);queued=requestAnimationFrame(measureAll)};
-if(window.ResizeObserver){let first=true,w=0,h=0;new ResizeObserver(()=>{const b=document.body;if(!first&&(b.clientWidth!==w||b.scrollHeight!==h)){again()}first=false;w=b.clientWidth;h=b.scrollHeight}).observe(document.body)}
-addEventListener("resize",again);addEventListener("load",again);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(again);
-document.addEventListener("em:lang",again);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
+let again=0;const later=()=>{if(moving){due=true;return}cancelAnimationFrame(again);again=requestAnimationFrame(measureAll)};
+let width=innerWidth;
+addEventListener("resize",()=>{if(innerWidth!==width){width=innerWidth;moving=false}later()});
+addEventListener("load",later);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
+document.addEventListener("em:lang",later);
+if(window.ResizeObserver){let h=0;new ResizeObserver(()=>{const now=document.body.scrollHeight;if(h&&now!==h)later();h=now}).observe(document.body)}
 window.emMotion=true;
 })();

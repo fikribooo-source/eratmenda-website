@@ -92,7 +92,7 @@ export function collectScopes(SECTIONS) {
     scopes[ch.matches("footer") || ch.querySelector("footer") ? "footer" : "header"].push(ch);
   });
   const SKIP = "script,style,template,svg,.ed-ui";
-  const STRUCTURED = "#laundryPriceList,#loadEstimate,#foodMenu,#menuFilters,#menuExtra,#menuArt,#parcelPriceList,#shoppingFeeList,#statusLaundry,#statusFood";
+  const STRUCTURED = "#laundryPriceList,#foodMenu,#menuFilters,#menuExtra,#menuArt,#parcelPriceList,#shoppingFeeList,#statusLaundry,#statusFood";
   const clean = s => s.replace(/\s+/g, " ").trim();
   const out = {};
   for (const [name, roots] of Object.entries(scopes)) {
@@ -194,6 +194,8 @@ function visibleDashes() {
 
 /* ---------- checks that only need the file ---------- */
 function sourceChecks(html, inv) {
+  for (const gone of ["loadEstimate", "lp-pick", "estimateLoad", "isPicked", "em:load", "Tap a washer price"])
+    if (html.includes(gone)) fail("left over from the removed load calculator: " + gone);
   if (/farullah159-cp/i.test(html)) fail("the old account name farullah159-cp appears in the page");
   const a = html.indexOf("const companyDetails"), z = html.indexOf("/* ======================= END OF BUSINESS SETTINGS");
   if (a < 0 || z < 0) fail("source: BUSINESS SETTINGS block not found");
@@ -297,7 +299,10 @@ async function renderedChecks(file, inv, rules) {
           else if (!at.some(x => l.parts.every(p => squash(x.text).includes(squash(p)))))
             fail(`${lang} ${name}: link to ${l.href} lacks label ${JSON.stringify(l.parts.join(" | "))} (found ${JSON.stringify(at.map(x => x.text))})`);
         }
+        /* the food picture's label may describe the new drawing, but the picture still needs one */
+        if (g.labels.length < w.labels.length) fail(`${lang} ${name}: ${w.labels.length} pictures/controls had a label, now ${g.labels.length} (one each expected, the food picture included)`);
         for (const s of w.labels) {
+          if (rules.relabelled.includes(s)) continue;
           const alt = inv.translations[s];
           if (!g.labels.includes(s) && !(alt && g.labels.includes(alt))) fail(`${lang} ${name}: missing image/control label ${JSON.stringify(s)}`);
         }
@@ -322,17 +327,14 @@ async function renderedChecks(file, inv, rules) {
       same(`${lang} parcel charges`, s.parcel, w.parcel);
       same(`${lang} shopping fees`, s.shopping, w.shopping);
       const extra = await b.run(() => ({
-        estimate: (() => { document.querySelector('.lp-pick[data-kind="washer"][data-row="0"][data-col="1"]')?.click();
-          document.querySelector('.lp-pick[data-kind="dryer"][data-row="1"]')?.click();
-          document.querySelector('#loadEstimate [data-step="1"]')?.click();
-          return document.querySelector("#loadEstimate .est-total strong")?.textContent; })(),
         /* every menu category shows its own illustration */
         art: [...document.querySelectorAll("#menuFilters .chip")].map(c => c.dataset.cat).filter(c => c !== "All").map(cat => {
           [...document.querySelectorAll("#menuFilters .chip")].find(c => c.dataset.cat === cat).click();
           const box = document.getElementById("menuArt"), pic = box.querySelector("svg,img,picture");
           return {cat, mode: box.dataset.art, shown: !!pic, mark: pic ? box.innerHTML.length + ":" + box.innerHTML.replace(/ alt="[^"]*"/g, "").slice(-160) : ""};
         })}));
-      if (extra.estimate !== "$8.00") fail(`${lang} load estimate: 14kg warm + 20kg dryer + one extra should be $8.00, got ${extra.estimate}`);
+      const calc = await b.run(() => document.querySelectorAll("#loadEstimate, .lp-pick, #laundryPriceList button, #laundryPriceList [aria-pressed]").length);
+      if (calc) fail(`${lang}: the laundry load calculator or price buttons are still on the page (${calc} elements)`);
       for (const a of extra.art) if (!a.shown || a.mode !== "art") fail(`${lang}: no illustration for menu category ${a.cat} (menu-${a.cat.toLowerCase().replace(/[^a-z0-9]+/g, "-")})`);
       const marks = extra.art.filter(a => a.shown).map(a => a.mark);
       if (new Set(marks).size !== marks.length) fail(`${lang}: two menu categories share one illustration`);
@@ -350,6 +352,7 @@ async function renderedChecks(file, inv, rules) {
         images.menu = {}; const none = open(); const c = document.createElement("canvas"); images.menu = {Burger: c.toDataURL("image/jpeg")}; const withPhoto = open(); images.menu = {}; open(); return {none, withPhoto}; });
       same(`${lang} menu opening category`, start, {none: inv.data.menuItems[0].category, withPhoto: "Burger"});
     }
+    await parcelRoute(b, url);
 
     /* the built-in editor, and the file it saves */
     await b.goto(url("?edit"));
@@ -473,6 +476,43 @@ export function pictureSignature(src) {
     const x = c.getContext("2d"); x.drawImage(im, 0, 0, 16, 16); done([...x.getImageData(0, 0, 16, 16).data].filter((v, i) => i % 4 !== 3)); };
     im.onerror = () => done(null); im.src = src; });
 }
+/* The parcel follows the scroll to the middle between the two collection points, and back; a tap sends it to the chosen one. */
+async function parcelRoute(b, url) {
+  for (const [w, h] of [[1280, 800], [390, 844]]) {
+    await b.width(w, h); await b.goto(url("?lang=en"));
+    const r = await b.run(async () => {
+      const q = s => document.querySelector(s), box = e => e.getBoundingClientRect();
+      const wait = ms => new Promise(d => setTimeout(d, ms));
+      const go = async y => { scrollTo({top: y, behavior: "instant"}); await wait(500); };
+      const mid = e => ({x: box(e).left + box(e).width / 2, y: box(e).top + box(e).height / 2});
+      const card = k => q('.collect-card[data-point="' + k + '"]');
+      const read = () => ({p: mid(q("#routeParcel")), size: box(q("#routeParcel")).height, shop: mid(q(".stop-shop i")), miri: mid(q(".stop-miri i")), t: mid(card("telisai")), k: mid(card("keramut"))});
+      const routeTop = box(q("#route")).top + scrollY, cardsMid = (mid(card("telisai")).y + mid(card("keramut")).y) / 2 + scrollY;
+      await go(routeTop - innerHeight * .9); const start = read();
+      await go(cardsMid - innerHeight * .3); const down = read();
+      await go(routeTop - innerHeight * .9); const back = read();
+      await go(cardsMid - innerHeight * .5);
+      const tapped = {};
+      for (const k of ["keramut", "telisai"]) { card(k).click(); await wait(1700);
+        const c = box(card(k)); tapped[k] = {...read(), top: c.top, bottom: c.bottom}; }
+      return {motion: document.documentElement.classList.contains("mo"), start, down, back, tapped};
+    });
+    const where = `parcel route ${w}x${h}`;
+    if (!r.motion) { fail(where + ": motion is off in the test browser, route not tested"); continue; }
+    const near = (a, b2, limit) => Math.hypot(a.x - b2.x, a.y - b2.y) <= limit, n = Math.round;
+    const d = r.down, target = (d.t.y + d.k.y) / 2;
+    if (Math.abs(d.p.y - target) > d.size * .75) fail(`${where}: after scrolling down the box is ${n(d.p.y - target)}px from the middle between Telisai and Keramut (box is ${n(d.size)}px)`);
+    if (w > 900 && d.p.x < d.miri.x - d.size) fail(where + ": after scrolling down the box has not reached Miri or beyond");
+    if (!near(r.start.p, r.start.shop, r.start.size * 1.5)) fail(where + ": before scrolling into the route the box is not at the online shop");
+    if (!near(r.back.p, r.back.shop, r.back.size * 1.5)) fail(where + ": scrolling back up does not bring the box back");
+    for (const [k, t] of Object.entries(r.tapped)) {
+      const own = k === "telisai" ? t.t : t.k, other = k === "telisai" ? t.k : t.t;
+      if (t.p.y < t.top - t.size || t.p.y > t.bottom + t.size * .5 || Math.abs(t.p.y - own.y) >= Math.abs(t.p.y - other.y))
+        fail(`${where}: tapping ${k} does not send the box to its card (box y ${n(t.p.y)}, card ${n(t.top)} to ${n(t.bottom)})`);
+    }
+  }
+}
+
 async function bannedPictures(file, rules) {
   const root = join(HERE, ".."), banned = rules.bannedPictures, found = [], pictures = new Map();
   const add = (buf, type, where) => { const sha = createHash("sha1").update(buf).digest("hex");

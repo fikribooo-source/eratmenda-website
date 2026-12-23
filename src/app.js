@@ -150,12 +150,6 @@ const MS_TXT={
 "Open ": "Dibuka ",
 "Open now": "Buka sekarang",
 "Closed": "Tutup",
-"Washer": "Mesin Basuh",
-"Dryer": "Mesin Pengering",
-"Total": "Jumlah",
-"Tap a washer price and a dryer price to add up your load.": "Ketik harga mesin basuh dan harga mesin pengering untuk mengira jumlah bayaran cucian anda.",
-"Less time": "Kurangkan masa",
-"More time": "Tambah masa",
 "Online shop": "Kedai dalam talian",
 "Tap a point to send the parcel there.": "Ketik satu tempat untuk menghantar parsel ke sana.",
 "Diagram only, not to scale.": "Rajah sahaja, bukan mengikut skala.",
@@ -175,7 +169,7 @@ function trH(h){ /* opening hours: translate known text, or convert times/days a
     .replace(/24 hours, 7 days a week/i,"24 jam sehari, 7 hari seminggu").replace(/closed\s+(?:on\s+)?Fridays?/i,"tutup pada hari Jumaat,"));
 }
 /* Places filled by the scripts: they translate themselves, so the page-wide pass leaves them alone. */
-const LANG_SKIP="#laundryPriceList,#loadEstimate,#foodMenu,#menuFilters,#menuExtra,#menuArt,#parcelPriceList,#shoppingFeeList,#parcelButtons,#hpForms,#hpLaundry,#hpFood,#statusLaundry,#statusFood,#laundryHoursChip,#foodHoursChip,#aboutIntro,#mapName,#mapAddress,#mapPhone,#laundryAddress,#laundryHours,#laundryPhone,#foodAddress,#foodHours,#foodPhone,#parcelTelisaiAddress,#parcelKeramutAddress,#whatsappButton,#socialLinks,#year,.ed-ui,.lang-switch,svg,script,style,template";
+const LANG_SKIP="#laundryPriceList,#foodMenu,#menuFilters,#menuExtra,#menuArt,#parcelPriceList,#shoppingFeeList,#parcelButtons,#hpForms,#hpLaundry,#hpFood,#statusLaundry,#statusFood,#laundryHoursChip,#foodHoursChip,#aboutIntro,#mapName,#mapAddress,#mapPhone,#laundryAddress,#laundryHours,#laundryPhone,#foodAddress,#foodHours,#foodPhone,#parcelTelisaiAddress,#parcelKeramutAddress,#whatsappButton,#socialLinks,#year,.ed-ui,.lang-switch,svg,script,style,template";
 function applyStatic(){
   document.documentElement.lang=lang==="ms"?"ms":"en";
   const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -610,7 +604,7 @@ const effLogo=()=>picture(images.logo)||DEFAULT_LOGO;
 
 /* ---------------- Page text that the editor may change directly ---------------- */
 const TEXT_SEL="main h1,main h1 .word,main h1 .h1-b,main h2,main h3,main h4,main p,main .tag,main .eyebrow,main .stat strong,main .stat span,main .number,main .text-link,.topbar span,.footer-inner div>strong";
-const NO_EDIT="#laundryPriceList,#loadEstimate,#foodMenu,#menuFilters,#menuExtra,#menuArt,#parcelPriceList,#shoppingFeeList,#parcelButtons,#hpForms,.ed-ui,svg,template";
+const NO_EDIT="#laundryPriceList,#foodMenu,#menuFilters,#menuExtra,#menuArt,#parcelPriceList,#shoppingFeeList,#parcelButtons,#hpForms,.ed-ui,svg,template";
 function textTargets(root){
   return [...root.querySelectorAll(TEXT_SEL)].filter(el=>!el.id&&!el.closest(NO_EDIT)&&!el.querySelector("h1,h2,h3,p,button,[id]"));
 }
@@ -769,75 +763,20 @@ function renderMenu(){
   emit("em:menu",{category:menuFilter,query:menuQuery,slug:artSlug(menuFilter,menuQuery)});
 }
 
-/* ---------------- Laundry prices and load estimate ---------------- */
-const load={washer:null,dryer:null,extra:0};  /* washer:{row,col}  dryer:{row} */
-const MAX_EXTRA=10;
+/* ---------------- Laundry prices ---------------- */
 const dollars=n=>blank(n)?tr("Price to be confirmed"):"$"+Number(n).toFixed(2);
-/* Pure: adds up the chosen prices. Works in cents so totals stay exact. */
-function estimateLoad(prices,sel){
-  const cents=n=>blank(n)||isNaN(n)?null:Math.round(Number(n)*100);
-  const out={washer:null,dryer:null,extra:null,total:0};
-  let sum=0;
-  const wr=sel.washer&&prices.washer.rows[sel.washer.row];
-  if(wr){const c=cents(wr.prices[sel.washer.col]);
-    if(c!==null&&sel.washer.col<prices.washer.temps.length){out.washer={size:wr.size,temp:prices.washer.temps[sel.washer.col],amount:c/100};sum+=c}}
-  const dr=sel.dryer&&prices.dryer.rows[sel.dryer.row];
-  if(dr){const c=cents(dr.price);
-    if(c!==null){out.dryer={size:dr.size,time:dr.time,amount:c/100};sum+=c;
-      const e=cents(dr.extraPrice);
-      if(e!==null){const n=Math.max(0,Math.min(MAX_EXTRA,Math.floor(sel.extra||0)));out.extra={label:dr.extra,count:n,amount:n*e/100};sum+=n*e}}}
-  out.total=sum/100;
-  return out;
-}
-function renderEstimate(){
-  const box=$("loadEstimate");if(!box)return;
-  if(!box.hasAttribute("aria-live"))box.setAttribute("aria-live","polite");
-  const e=estimateLoad(laundryPrices,load);
-  if(!e.washer)load.washer=null;
-  if(!e.dryer){load.dryer=null;load.extra=0}
-  const line=(parts,amt)=>`<div class="est-line"><span>${parts.map(p=>esc(p)).join(" · ")}</span><strong>${dollars(amt)}</strong></div>`;
-  let h="";
-  if(!e.washer&&!e.dryer)h=`<p class="est-empty">${esc(tr("Tap a washer price and a dryer price to add up your load."))}</p>`;
-  else{
-    if(e.washer)h+=line([tr("Washer"),e.washer.size,tr(e.washer.temp)],e.washer.amount);
-    if(e.dryer)h+=line([tr("Dryer"),e.dryer.size,tr(e.dryer.time)],e.dryer.amount);
-    if(e.extra)h+=`<div class="est-step"><span>${esc(tr(e.extra.label))}</span><button type="button" data-step="-1" aria-label="${esc(tr("Less time"))}"${e.extra.count<=0?" disabled":""}>−</button><output>${e.extra.count}</output><button type="button" data-step="1" aria-label="${esc(tr("More time"))}"${e.extra.count>=MAX_EXTRA?" disabled":""}>+</button><strong>+${dollars(e.extra.amount)}</strong></div>`;
-    h+=`<div class="est-total"><span>${esc(tr("Total"))}</span><strong>${dollars(e.total)}</strong></div>`;
-  }
-  const step=box.contains(document.activeElement)?document.activeElement.dataset.step:null;
-  box.innerHTML=`<div class="est">${h}</div>`;
-  if(step){const b=box.querySelector(`[data-step="${step}"]:not(:disabled)`)||box.querySelector("[data-step]:not(:disabled)");b?.focus({preventScroll:true})}
-  emit("em:load",{washer:e.washer?e.washer.amount:null,dryer:e.dryer?e.dryer.amount:null,extra:e.extra?e.extra.count:0,total:e.total,temp:e.washer?e.washer.temp:null});
-}
-function isPicked(kind,row,col){const s=load[kind];return !!s&&s.row===row&&(kind==="dryer"||s.col===col)}
 function renderLaundry(){
   const L=laundryPrices,w=L.washer,d=L.dryer;
-  const pick=(kind,row,col,price,label)=>blank(price)?esc(dollars(price)):`<button type="button" class="lp-pick" aria-pressed="${isPicked(kind,row,col)}" data-kind="${kind}" data-row="${row}" data-col="${col}" aria-label="${esc(label+", "+dollars(price))}">${dollars(price)}</button>`;
+  const money=n=>esc(dollars(n));
   const title=(en,ms)=>lang==="ms"?`${ms} <small>${en}</small>`:`${en} <small>${ms}</small>`;
-  const had=$("laundryPriceList")?.contains(document.activeElement)?{...document.activeElement.dataset}:null;
   setHTML("laundryPriceList",`
   <div class="lp lp-washer"><h3>${title("Washer","Mesin Basuh")}</h3><div class="lp-scroll"><table class="lp-table"><thead><tr><th>${esc(tr("Size"))}</th>${w.temps.map(t=>`<th>${esc(tr(t))}</th>`).join("")}</tr></thead>
-  <tbody>${w.rows.map((r,n)=>`<tr><td>${esc(r.size)}</td>${w.temps.map((t,k)=>`<td>${pick("washer",n,k,r.prices[k],[tr("Washer"),r.size,tr(t)].join(" "))}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+  <tbody>${w.rows.map(r=>`<tr><td>${esc(r.size)}</td>${w.temps.map((t,k)=>`<td>${money(r.prices[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
   <div class="lp lp-dryer"><h3>${title("Dryer","Mesin Pengering")}</h3><div class="lp-scroll"><table class="lp-table"><thead><tr><th>${esc(tr("Size"))}</th><th>${esc(tr("Time"))}</th><th>${esc(tr("Price"))}</th></tr></thead>
-  <tbody>${d.rows.map((r,n)=>`<tr><td rowspan="2">${esc(r.size)}</td><td>${esc(tr(r.time))}</td><td>${pick("dryer",n,0,r.price,[tr("Dryer"),r.size,tr(r.time)].join(" "))}</td></tr><tr class="lp-extra"><td>${esc(tr(r.extra))}</td><td>${blank(r.extraPrice)?"":"+"}${esc(dollars(r.extraPrice))}</td></tr>`).join("")}</tbody></table></div></div>
+  <tbody>${d.rows.map(r=>`<tr><td rowspan="2">${esc(r.size)}</td><td>${esc(tr(r.time))}</td><td>${money(r.price)}</td></tr><tr class="lp-extra"><td>${esc(tr(r.extra))}</td><td>${blank(r.extraPrice)?"":"+"}${money(r.extraPrice)}</td></tr>`).join("")}</tbody></table></div></div>
   ${L.freeNote?`<div class="lp-free">${esc(tr(L.freeNote))}</div>`:""}
   <p class="lp-unit">${esc(tr("All prices are in Brunei Dollars (BND)."))}</p>`);
-  if(had&&had.kind)$("laundryPriceList").querySelector(`[data-kind="${had.kind}"][data-row="${had.row}"][data-col="${had.col}"]`)?.focus({preventScroll:true});
-  renderEstimate();
 }
-$("laundryPriceList")?.addEventListener("click",e=>{
-  const b=e.target.closest(".lp-pick");if(!b)return;
-  const kind=b.dataset.kind,row=+b.dataset.row,col=+b.dataset.col;
-  if(isPicked(kind,row,col)){load[kind]=null;if(kind==="dryer")load.extra=0}
-  else load[kind]=kind==="washer"?{row,col}:{row};
-  $("laundryPriceList").querySelectorAll(".lp-pick").forEach(x=>x.setAttribute("aria-pressed",String(isPicked(x.dataset.kind,+x.dataset.row,+x.dataset.col))));
-  renderEstimate();
-});
-$("loadEstimate")?.addEventListener("click",e=>{
-  const b=e.target.closest("[data-step]");if(!b)return;
-  load.extra=Math.max(0,Math.min(MAX_EXTRA,load.extra+Number(b.dataset.step)));
-  renderEstimate();
-});
 
 /* ================= BUILT-IN EDITOR ================= */
 const DRAFT_KEY="eratmenda_draft_v5";
@@ -1085,5 +1024,5 @@ render();applyStatic();
 setInterval(renderStatus,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderStatus()});
 /* scripts placed after this one miss the first render, so tell them once the page is ready */
-document.addEventListener("DOMContentLoaded",()=>{emit("em:render");renderMenu();renderEstimate()});
+document.addEventListener("DOMContentLoaded",()=>{emit("em:render");renderMenu()});
 if(EDIT_MODE){enableEditor();document.body.classList.add("ed-open")}

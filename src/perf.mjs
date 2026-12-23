@@ -192,8 +192,6 @@ async function oneRun(file, setup, {memory, onlyScroll}) {
       const pressed = sel => `() => { const e = document.querySelector(${JSON.stringify(sel)}); return e.getAttribute("aria-pressed") === "true" || e.classList.contains("on"); }`;
       await b.run(() => scrollTo({top: 0, behavior: "instant"}));
       for (const [n, label] of [[1, "Eat"], [2, "Collect"], [0, "Wash"]]) { const s = `.word[data-go="${n}"]`; await tapCase("hero word " + label, s, 1800, pressed(s)); }
-      for (const [name, s] of [["washer price", '.lp-pick[data-kind="washer"][data-row="0"][data-col="1"]'], ["dryer price", '.lp-pick[data-kind="dryer"][data-row="1"]']]) await tapCase(name, s, 700, pressed(s));
-      await tapCase("extra dryer time +", '#loadEstimate [data-step="1"]', 700);
       for (const cat of ["Burger", "Lamb", "All"]) { const s = `#menuFilters [data-cat="${cat}"]`; await tapCase("menu category " + cat, s, 800, pressed(s)); }
       const focus = await tap("#menuSearch");
       if (focus) {
@@ -336,6 +334,150 @@ function printDrum(setup, r) {
   }
 }
 
+/* ---------- before / after: the washing machine under scroll, and the whole page ----------
+   node src/perf.mjs --motion before.html after.html   (any number of files; runs are taken in turn) */
+const DEVICES = {
+  laptop: {width: 1366, height: 650, scale: 1, mobile: false, cpu: 1},
+  tablet: {width: 768, height: 1024, scale: 2, mobile: true, cpu: 2},
+  phone: {width: 390, height: 844, scale: 3, mobile: true, cpu: 4}
+};
+/* rows: angle and scroll position each frame */
+const startMotion = sel => {
+  const el = document.querySelector(sel), M = window.__m = {rows: [], on: true};
+  const angle = () => { if (!el) return 0; const c = getComputedStyle(el), m = c.transform.match(/matrix(3d)?\(([^)]+)\)/); let a = 0;
+    if (m) { const v = m[2].split(",").map(Number); a = Math.atan2(v[1], v[0]) * 180 / Math.PI; }
+    return a + (parseFloat(c.rotate) || 0); };
+  let raw = angle(), total = raw, last = 0;
+  window.__p.on = true; window.__p.frames = []; window.__p.from = performance.now();
+  requestAnimationFrame(function tick(t) {
+    if (!M.on) return;
+    const a = angle(); total += ((a - raw + 540) % 360) - 180; raw = a;
+    const mid = document.elementFromPoint(innerWidth / 2, innerHeight / 2), sec = mid && mid.closest("main > section, footer");
+    M.rows.push({t, dt: last ? t - last : 0, a: total, y: scrollY, h: innerHeight, sec: sec ? sec.id || "footer" : ""}); last = t;
+    requestAnimationFrame(tick);
+  });
+};
+const stopMotion = () => { window.__m.on = false; const P = window.__p; P.on = false; return {rows: window.__m.rows, long: P.long.filter(x => x.at >= P.from).map(x => x.ms)}; };
+/* the angle each scroll position asks for */
+const referenceCurve = async (sel, formula, maxY) => {
+  const el = document.querySelector(sel), out = [];
+  if (formula) {                                   // builds that ease the drum in script: use their own scroll-to-angle rule
+    const track = document.querySelector("#heroTrack").getBoundingClientRect(), pin = document.querySelector("#heroPin").getBoundingClientRect();
+    const top = track.top + scrollY - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || 0), turn = (track.height - pin.height) * .62;
+    const s = x => x * x * (3 - 2 * x);
+    for (let y = 0; y <= maxY; y += 4) { const p = Math.max(0, Math.min(1, (y - top) / turn));
+      out.push([y, p < .09 ? 0 : p < .42 ? 120 * s((p - .09) / .33) : p < .56 ? 120 : p < .88 ? 120 + 120 * s((p - .56) / .32) : 240]); }
+    return out;
+  }
+  const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  let total = 0, raw = null;
+  for (let y = 0; y <= maxY; y += 12) {            // scroll-driven builds: the angle at a position is the reference
+    scrollTo({top: y, behavior: "instant"}); await frame();
+    const c = getComputedStyle(el), m = c.transform.match(/matrix(3d)?\(([^)]+)\)/); let a = parseFloat(c.rotate) || 0;
+    if (m) { const v = m[2].split(",").map(Number); a += Math.atan2(v[1], v[0]) * 180 / Math.PI; }
+    total = raw === null ? a : total + ((a - raw + 540) % 360) - 180; raw = a; out.push([y, total]);
+  }
+  scrollTo({top: 0, behavior: "instant"});
+  return out;
+};
+const refAt = (curve, y) => { let i = 0; while (i < curve.length - 2 && curve[i + 1][0] < y) i++; const [y0, a0] = curve[i], [y1, a1] = curve[i + 1]; return a0 + (a1 - a0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0 || 1))); };
+function drumFigures(rows, curve) {
+  const scrolling = rows.filter((r, i) => i && rows.slice(Math.max(1, i - 20), i + 1).some((x, k) => x.y !== rows[Math.max(1, i - 20) + k - 1].y));
+  const behind = scrolling.map(r => Math.abs(refAt(curve, r.y) - r.a));
+  let turns = 0, sign = 0, maxStep = 0;
+  for (let i = 1; i < rows.length; i++) { const d = rows[i].a - rows[i - 1].a; maxStep = Math.max(maxStep, Math.abs(d)); if (Math.abs(d) < .25) continue; if (sign && Math.sign(d) !== sign) turns++; sign = Math.sign(d); }
+  return {behindTypical: pct(behind, .5), behindWorst: behind.length ? Math.max(...behind) : null, turns, maxStep};
+}
+
+async function motionRun(file, name) {
+  const cfg = DEVICES[name], b = await launch(cfg), out = {cases: {}};
+  try {
+    const formula = readFileSync(file, "utf8").includes("const angleAt=p=>");
+    if (cfg.cpu > 1) await b.send("Emulation.setCPUThrottlingRate", {rate: cfg.cpu});
+    await b.goto(pathToFileURL(file).href + "?lang=en");
+    await sleep(4000);
+    const geo = await b.run(() => { const t = document.querySelector("#heroTrack"); return {hero: Math.round((t || document.querySelector("#home")).getBoundingClientRect().height), page: document.documentElement.scrollHeight, drum: !!document.querySelector(".door-dial")}; });
+    const curve = await b.run(referenceCurve, ".door-dial", formula, geo.hero);
+    out.reference = formula ? "the build's own scroll-to-angle rule" : "angle read at rest at each scroll position";
+    out.turnRange = Math.max(...curve.map(c => c[1])) - Math.min(...curve.map(c => c[1]));
+    const x = Math.round(cfg.width / 2), yy = Math.round(cfg.height * .75), kind = cfg.mobile ? "touch" : "mouse";
+    const top = async () => { await b.run(() => scrollTo({top: 0, behavior: "instant"})); await sleep(1200); };
+    const record = async action => { await top(); await b.run(startMotion, ".door-dial"); await action(); await sleep(600); return b.run(stopMotion); };
+    const notches = gap => async () => { const n = Math.min(14, Math.ceil(geo.hero * .6 / 120)); for (let i = 0; i < n; i++) { await b.send("Input.dispatchMouseEvent", {type: "mouseWheel", x, y: yy, deltaX: 0, deltaY: 120}); await sleep(gap); } };
+    /* a finger can only travel one screen, so touch flicks are repeated swipes; long steady scrolls use the wheel source on every device */
+    const gesture = (dist, speed, fling, source = "mouse", y = yy) => b.send("Input.synthesizeScrollGesture", {x, y, yDistance: -Math.round(dist), speed, preventFling: !fling, gestureSourceType: source});
+    const flick = async dist => { if (!cfg.mobile) return gesture(dist, 3000, true, "mouse");
+      for (let left = dist; left > 0; left -= cfg.height * .6) await gesture(Math.min(left, cfg.height * .6), 3000, true, kind, Math.round(cfg.height * .8)); };
+    const actions = {"notches 300 ms": notches(300), "notches 600 ms": notches(600), "long flick": async () => { await flick(Math.round(geo.hero * .55)); await sleep(900); }};
+    for (const [label, action] of Object.entries(actions)) {
+      const r = await record(action), frames = r.rows.slice(1).map(q => q.dt);
+      out.cases[label] = {frames, long: r.long, ...drumFigures(r.rows, curve)};
+    }
+    /* only the window height changes, 60 px, half way through a slow scroll */
+    let before;
+    const r = await record(async () => {
+      const g = gesture(Math.round(geo.hero * .4), 250, false);
+      await sleep(Math.round(geo.hero * .4 / 250 * 500));
+      before = await b.run(() => window.__m.rows.length);
+      await b.send("Emulation.setDeviceMetricsOverride", {width: cfg.width, height: cfg.height - 60, deviceScaleFactor: cfg.scale, mobile: cfg.mobile});
+      await g;
+    });
+    await b.send("Emulation.setDeviceMetricsOverride", {width: cfg.width, height: cfg.height, deviceScaleFactor: cfg.scale, mobile: cfg.mobile});
+    const steps = r.rows.slice(1).map((q, i) => Math.abs(q.a - r.rows[i].a));
+    out.resize = {jump: Math.max(0, ...steps.slice(Math.max(0, before - 2), before + 18)), usual: pct(steps.filter((s, i) => i < before - 2 && s > .05), .5)};
+    /* the whole page, in one steady scroll */
+    await sleep(500);
+    const whole = await record(async () => { const d = await b.run(() => document.documentElement.scrollHeight - innerHeight); await gesture(d + 100, 1800, false); });
+    const part = q => q.sec === "home" ? "hero" : q.sec === "fastfood" ? "menu" : q.sec === "parcel" ? "parcel" : "rest of page";
+    out.page = {long: whole.long, parts: {}};
+    for (const q of whole.rows.slice(1)) (out.page.parts[part(q)] = out.page.parts[part(q)] || []).push(q.dt);
+    out.page.reached = await b.run(() => Math.round(scrollY / (document.documentElement.scrollHeight - innerHeight) * 100));
+    out.errors = b.errors;
+  } finally { await b.close(); }
+  return out;
+}
+
+async function quietLoad(maxWaitMs) {
+  const until = Date.now() + maxWaitMs;
+  let load = await processorLoad();
+  while (load > MAX_OTHER_LOAD && Date.now() < until) { await sleep(10000); load = await processorLoad(); }
+  return load;
+}
+
+async function motionCompare(files, runs, jsonOut) {
+  const results = {};
+  for (let i = 0; i < runs; i++) for (const name of Object.keys(DEVICES)) for (const f of files) {
+    const load = await quietLoad(i ? 30000 : 120000);
+    console.error(`  run ${i + 1}/${runs} ${name} ${f.label}: processor busy ${load}% before start`);
+    const r = child(f.path, name, {motion: true});
+    r.load = load;
+    ((results[name] = results[name] || {})[f.label] = results[name][f.label] || []).push(r);
+    if (jsonOut) writeFileSync(jsonOut, JSON.stringify(results));
+  }
+  const med = a => pct(a.filter(v => v != null), .5), worst = a => a.length ? Math.max(...a) : null;
+  const share = fr => fr.length ? fr.filter(v => v > 20).length / fr.length * 100 : null;
+  const n = v => v == null ? "-" : String(Math.round(v * 10) / 10);
+  let busy = false;
+  for (const [name, byFile] of Object.entries(results)) {
+    const cfg = DEVICES[name];
+    console.log(`\n=== ${name} ${cfg.width}x${cfg.height}${cfg.cpu > 1 ? ", " + cfg.cpu + "x slower" : ""} (middle of ${runs} runs) ===`);
+    for (const [label, list] of Object.entries(byFile)) {
+      const loads = list.map(r => r.load); if (Math.max(...loads) > MAX_OTHER_LOAD) busy = true;
+      console.log(`${label}  (processor busy before runs: ${loads.join("%, ")}%${Math.max(...loads) > MAX_OTHER_LOAD ? "  MACHINE WAS BUSY" : ""}; drum turns ${n(list[0].turnRange)} deg; reference: ${list[0].reference})`);
+      console.log("  scroll            frames>20ms  longest  tasks>50ms   deg behind (typical / worst)  direction changes  largest step");
+      for (const c of Object.keys(list[0].cases)) {
+        const x = list.map(r => r.cases[c]);
+        console.log(`  ${c.padEnd(17)} ${(n(med(x.map(v => share(v.frames)))) + "%").padStart(10)} ${(n(med(x.map(v => worst(v.frames)))) + " ms").padStart(8)} ${n(med(x.map(v => v.long.filter(t => t > 50).length))).padStart(10)}   ${(n(med(x.map(v => v.behindTypical))) + " / " + n(med(x.map(v => v.behindWorst)))).padStart(26)}  ${n(med(x.map(v => v.turns))).padStart(17)}  ${n(med(x.map(v => v.maxStep))).padStart(12)}`);
+      }
+      console.log(`  height -60px mid-scroll: drum moves ${n(med(list.map(r => r.resize.jump)))} deg in one frame (usual step ${n(med(list.map(r => r.resize.usual)))} deg)`);
+      const names = ["hero", "menu", "parcel", "rest of page"];
+      console.log("  whole page: " + names.map(p => { const x = list.map(r => r.page.parts[p] || []); return `${p} ${n(med(x.map(share)))}% >20ms, longest ${n(med(x.map(worst)))} ms`; }).join(" | ") + ` | tasks>50ms ${n(med(list.map(r => r.page.long.filter(t => t > 50).length)))}, reached ${list[0].page.reached}%`);
+      const errs = [...new Set(list.flatMap(r => r.errors))]; if (errs.length) console.log("  script errors: " + errs.join(" | "));
+    }
+  }
+  if (busy) console.log("\nNOTE: the machine was busy for some runs, so treat the frame timings as unreliable and repeat them.");
+}
+
 /* ---------- adding up ---------- */
 const sorted = a => [...a].sort((x, y) => x - y);
 const pct = (a, p) => a.length ? sorted(a)[Math.min(a.length - 1, Math.ceil(a.length * p) - 1)] : null;
@@ -382,7 +524,7 @@ const args = process.argv.slice(2);
 if (args[0] === "--child") {
   const [, file, setup, opts, out] = args;
   const o = JSON.parse(opts);
-  writeFileSync(out, JSON.stringify(o.drum ? await drumRun(file, setup) : await oneRun(file, setup, o)));
+  writeFileSync(out, JSON.stringify(o.motion ? await motionRun(file, setup) : o.drum ? await drumRun(file, setup) : await oneRun(file, setup, o)));
   process.exit(0);
 }
 
@@ -394,7 +536,11 @@ const snapshot = join(work, "page.html");
 writeFileSync(snapshot, readFileSync(source));      // measure one fixed copy even if the site is rebuilt meanwhile
 
 try {
-  if (args.includes("--prove")) {
+  if (args.includes("--motion")) {
+    const files = args.filter((a, i) => !a.startsWith("--") && !["--runs", "--json"].includes(args[i - 1]));
+    const list = files.map((f, i) => { const copy = join(work, "m" + i + ".html"); writeFileSync(copy, readFileSync(resolve(f))); return {path: copy, label: f.split(/[\\/]/).pop()}; });
+    await motionCompare(list, runs, jsonOut);
+  } else if (args.includes("--prove")) {
     const html = readFileSync(snapshot, "utf8");
     const variants = {
       "as built": "",

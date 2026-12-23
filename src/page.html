@@ -61,17 +61,19 @@ Prices and business details are displayed from these settings automatically.
           <span class="eyebrow">Your everyday stop in Telisai</span>
           <h1><span class="h1-a"><button type="button" class="word" data-go="0" aria-pressed="true">Wash.</button> <button type="button" class="word" data-go="1" aria-pressed="false">Eat.</button> <button type="button" class="word" data-go="2" aria-pressed="false">Collect.</button></span> <span class="h1-b">All in one stop.</span></h1>
         </div>
-        <div class="door" id="door" aria-hidden="true">
-          <div class="door-dial">
+        <div class="door" id="door" data-scene="0" aria-hidden="true">
+          <div class="door-dial"><div class="hand"><div class="dial-turn">
             <svg class="dial-ticks" viewBox="0 0 400 400"><circle cx="200" cy="200" r="194" fill="none" stroke="#6b746b" stroke-width="5" stroke-dasharray="1.6 11.735" pathLength="1200.15"/></svg>
             <span class="mark" data-go="0"><b>{{art:ico-laundry}}</b></span>
             <span class="mark" data-go="1"><b>{{art:ico-food}}</b></span>
             <span class="mark" data-go="2"><b>{{art:ico-parcel}}</b></span>
-          </div>
+          </div></div></div>
           <div class="door-glass">
-            <div class="scene i-wash is-on" data-scene="0"></div>
-            <div class="scene i-eat" data-scene="1"></div>
-            <div class="scene i-collect" data-scene="2"></div>
+            <div class="hand">
+              <div class="scene i-wash is-on" data-scene="0"></div>
+              <div class="scene i-eat" data-scene="1"></div>
+              <div class="scene i-collect" data-scene="2"></div>
+            </div>
             <i class="door-water i-water"></i>
             <i class="door-light i-glass"></i>
           </div>
@@ -109,7 +111,7 @@ Prices and business details are displayed from these settings automatically.
   <div class="wrap biz-head"><span class="eyebrow">What We Do</span><h2>Our Businesses</h2><p>Explore the services offered by Eratmenda Enterprise.</p></div>
   <div class="shopfront" id="shopfront" data-open="0">
     <article class="bay" data-bay="0"><div class="bay-visual" id="visLaundry"><i class="i-biz-laundry" role="img" aria-label="Washing machine and dryer"></i></div><div class="bay-body"><span class="tag">01 · Laundry</span><h3>Eratmenda Laundry</h3><p>Convenient self-service washing and drying with clear, straightforward pricing.</p><a class="text-link" href="#laundry">View laundry prices →</a></div></article>
-    <article class="bay" data-bay="1"><div class="bay-visual" id="visFood"><i class="i-biz-food"></i></div><div class="bay-body"><span class="tag">02 · Food</span><h3>EM Fastfood</h3><p>Browse our nasi katok, nasi penyet, burgers, lok lok and drinks menu.</p><a class="text-link" href="#fastfood">View food menu →</a></div></article>
+    <article class="bay" data-bay="1"><div class="bay-visual" id="visFood"><i class="i-burger"></i></div><div class="bay-body"><span class="tag">02 · Food</span><h3>EM Fastfood</h3><p>Browse our nasi katok, nasi penyet, burgers, lok lok and drinks menu.</p><a class="text-link" href="#fastfood">View food menu →</a></div></article>
     <article class="bay" data-bay="2"><div class="bay-visual" id="visParcel"><i class="i-biz-parcel" role="img" aria-label="Parcel boxes"></i></div><div class="bay-body"><span class="tag">03 · Online Shopping</span><h3>EM Parcel Services</h3><p>Parcel forwarding, personal shopping assistance and local parcel collection.</p><a class="text-link" href="#parcel">Explore parcel services →</a></div></article>
   </div>
 </section>
@@ -118,15 +120,10 @@ Prices and business details are displayed from these settings automatically.
   <div class="wrap laundry-grid">
     <div class="section-head"><span class="eyebrow">01 · Eratmenda Laundry</span><h2>Wash. Dry. Done.</h2><p>Check our self-service laundry prices below.</p><p class="hours-chip" id="laundryHoursChip"></p></div>
     <div class="machine" id="machine" aria-hidden="true">
-      <div class="machine-glass i-wash">
-        <i class="m-towels i-towels"></i>
-        <div class="m-water"><i class="m-tint t-cool"></i><i class="m-tint t-warm"></i><i class="m-tint t-hot"></i><i class="m-wave i-water"></i></div>
-        <i class="m-dim"></i><i class="door-light i-glass"></i>
-      </div>
+      <div class="machine-glass i-wash"><i class="door-light i-glass"></i></div>
       <i class="door-ring i-ring"></i>
     </div>
     <div id="laundryPriceList"></div>
-    <div id="loadEstimate" aria-live="polite"></div>
     <div class="laundry-foot">
       <p class="note">Machine availability may vary. Please confirm at the shop.</p>
       <div class="wa-row"><a class="btn" data-wa="Hello Eratmenda Laundry, I would like to make an enquiry." href="#contact" target="_blank" rel="noopener">Laundry Enquiry</a></div>
@@ -141,7 +138,7 @@ Prices and business details are displayed from these settings automatically.
       <input id="menuSearch" type="search" autocomplete="off" aria-label="Search menu" placeholder="Search the menu…">
     </div>
     <div id="menuFilters" class="chips"></div>
-    <div class="menu-stage" id="menuStage"><div id="menuArt"></div><div class="menu-word" id="menuWord" aria-hidden="true"></div></div>
+    <div class="menu-stage" id="menuStage"><div id="menuArt"></div></div>
     <div class="food-list">
       <div id="foodMenu"></div>
       <div id="menuExtra"></div>
@@ -155,9 +152,9 @@ Prices and business details are displayed from these settings automatically.
   <div class="wrap section-head"><span class="eyebrow">03 · EM Parcel Services</span><h2>Shop in Malaysia. Collect in Brunei.</h2><p>We help customers access Malaysian online shopping through parcel forwarding and personal shopping assistance.</p></div>
   <div class="route" id="route">
     <svg class="road" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <g data-to="telisai"><path class="r-road" d="M500 300C590 300 590 102 680 102H1000"/><path class="r-dash" d="M500 300C590 300 590 102 680 102H1000"/></g>
-      <g data-to="keramut"><path class="r-road" d="M500 300C590 300 590 498 680 498H1000"/><path class="r-dash" d="M500 300C590 300 590 498 680 498H1000"/></g>
-      <g><path class="r-road" d="M0 300H500"/><path class="r-dash" d="M0 300H500"/></g>
+      <g data-to="telisai"><path class="r-road" d="M640 300C695 300 695 102 750 102H1000"/><path class="r-dash" d="M640 300C695 300 695 102 750 102H1000"/></g>
+      <g data-to="keramut"><path class="r-road" d="M640 300C695 300 695 498 750 498H1000"/><path class="r-dash" d="M640 300C695 300 695 498 750 498H1000"/></g>
+      <g><path class="r-road" d="M0 300H640"/><path class="r-dash" d="M0 300H640"/></g>
     </svg>
     <span class="stop stop-shop"><i></i><em>Online shop</em></span>
     <article class="service s-1"><div class="number">01</div><h3>Parcel Forwarding</h3><p>Shop independently on supported Malaysian platforms, send your order to the designated Miri receiving address, then register your parcel details with us.</p></article>
@@ -239,7 +236,7 @@ Prices and business details are displayed from these settings automatically.
 <template id="art-menu-nasi-penyet"><img src="{{img:menu-nasi-penyet}}" alt=""></template>
 <template id="art-menu-lamb"><img src="{{img:menu-lamb}}" alt=""></template>
 <template id="art-menu-noodles"><img src="{{img:menu-noodles}}" alt=""></template>
-<template id="art-menu-burger"><img src="{{img:menu-burger}}" alt=""></template>
+<template id="art-menu-burger"><i class="i-burger"></i></template>
 <template id="art-menu-snacks"><img src="{{img:menu-snacks}}" alt=""></template>
 <template id="art-menu-drinks"><img src="{{img:menu-drinks}}" alt=""></template>
 <template id="art-menu-all"><img src="{{img:menu-all}}" alt=""></template>
