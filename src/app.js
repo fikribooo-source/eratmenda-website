@@ -31,9 +31,6 @@ const MS_TXT={
 "Convenient self-service washing and drying with clear, straightforward pricing.": "Basuh dan keringkan pakaian sendiri dengan mudah, pada harga yang jelas.",
 "View laundry prices →": "Lihat harga dobi →",
 "02 · Food": "02 · Makanan",
-"Washing machine and dryer": "Mesin basuh dan mesin pengering",
-"Burger and fries": "Burger dan kentang goreng",
-"Parcel boxes": "Kotak parsel",
 "Browse our nasi katok, nasi penyet, burgers, lok lok and drinks menu.": "Lihat menu nasi katok, nasi penyet, burger, lok lok dan minuman kami.",
 "View food menu →": "Lihat menu makanan →",
 "03 · Online Shopping": "03 · Beli-belah Dalam Talian",
@@ -573,7 +570,9 @@ const menuNotes = [
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "BND " + Number(n).toFixed(2);
-const setText=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+/* safe text for the page, with a time or a time range kept on one line ("12:00 PM – 2:00 PM"); the saved text is not changed */
+const withTimes=s=>esc(s).replace(/\d{1,2}:\d{2} [AP]M(?: ?[–-] ?\d{1,2}:\d{2} [AP]M)?/gi,"<nobr>$&</nobr>");
+const setText=(id,v)=>{const e=$(id);if(e)e.innerHTML=withTimes(v)};
 const setHTML=(id,v)=>{const e=$(id);if(e)e.innerHTML=v};
 const emit=(name,detail)=>document.dispatchEvent(new CustomEvent(name,{detail}));
 const icon=id=>{const t=$(id);return t?t.innerHTML.trim():""};
@@ -710,7 +709,7 @@ function renderDetails(){
   setText("foodAddress",c.foodAddress||A);setText("foodHours",tr("Opening hours: ")+(c.foodHours?trH(c.foodHours):TBC));setText("foodPhone",c.foodPhone||c.phone);
   setText("parcelTelisaiAddress",c.parcelTelisaiAddress||A);setText("parcelKeramutAddress",tr(c.parcelKeramutAddress||"To be confirmed"));
   [["laundryHoursChip",c.laundryHours],["foodHoursChip",c.foodHours]].forEach(([id,h])=>{const e=$(id);if(!e)return;
-    e.innerHTML=icon("ico-clock")+`<span>${esc(tr("Open ")+trH(h||""))}</span>`;e.style.display=h?"":"none"});
+    e.innerHTML=icon("ico-clock")+`<span>${withTimes(tr("Open ")+trH(h||""))}</span>`;e.style.display=h?"":"none"});
   setText("hpLaundry",c.laundryHours?trH(c.laundryHours):TBC);setText("hpFood",c.foodHours?trH(c.foodHours):TBC);
   setText("aboutIntro",tr(c.intro||""));setText("mapName",c.businessName);setText("mapAddress",A);setText("mapPhone",c.phone);
   ["laundryPhone","foodPhone","mapPhone"].forEach(id=>{const e=$(id);if(!e)return;const p=e.textContent.trim(),d=p.replace(/[^\d+]/g,"");
