@@ -26,7 +26,8 @@
  },
  "rules": {
   "noEmDashInVisibleText": true,
-  "eatPictureGround": "#087b00",
+  "menuButtonReplacedByHeadingsRow": ["Open menu", "Buka menu"],
+  "eatPictureGround": "#1f6b35",
   "emptyLaundryPrice": "Price to be confirmed",
   "siteAddress": "https://fikribooo-source.github.io/eratmenda-website/",
   "oldAccountNeverAppears": "farullah159-cp",

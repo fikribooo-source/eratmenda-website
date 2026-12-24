@@ -303,6 +303,8 @@ async function renderedChecks(file, inv, rules) {
         if (g.labels.length < w.labels.length) fail(`${lang} ${name}: ${w.labels.length} pictures/controls had a label, now ${g.labels.length} (one each expected, the food picture included)`);
         for (const s of w.labels) {
           if (rules.relabelled.includes(s)) continue;
+          /* the owner asked for headings that stay visible instead of a menu button */
+          if (name === "header" && rules.menuButtonReplacedByHeadingsRow.includes(s)) continue;
           const alt = inv.translations[s];
           if (!g.labels.includes(s) && !(alt && g.labels.includes(alt))) fail(`${lang} ${name}: missing image/control label ${JSON.stringify(s)}`);
         }
@@ -483,7 +485,9 @@ async function parcelRoute(b, url) {
     const r = await b.run(async () => {
       const q = s => document.querySelector(s), box = e => e.getBoundingClientRect();
       const wait = ms => new Promise(d => setTimeout(d, ms));
-      const go = async y => { scrollTo({top: y, behavior: "instant"}); await wait(500); };
+      /* half a second, and then two drawn frames: on a busy PC the box is only moved once the page has been drawn */
+      const frame = () => new Promise(d => requestAnimationFrame(d));
+      const go = async y => { scrollTo({top: y, behavior: "instant"}); await wait(500); await frame(); await frame(); };
       const mid = e => ({x: box(e).left + box(e).width / 2, y: box(e).top + box(e).height / 2});
       const card = k => q('.collect-card[data-point="' + k + '"]');
       const read = () => ({p: mid(q("#routeParcel")), size: box(q("#routeParcel")).height, shop: mid(q(".stop-shop i")), miri: mid(q(".stop-miri i")), t: mid(card("telisai")), k: mid(card("keramut"))});

@@ -205,8 +205,6 @@ async function oneRun(file, setup, {memory, onlyScroll}) {
       }
       for (const point of ["telisai", "keramut"]) { const s = `.collect-card[data-point="${point}"]`; await tapCase("collection point " + point, s, 1700, pressed(s)); }
       await b.run(() => scrollTo({top: 0, behavior: "instant"})); await sleep(300);
-      await tapCase("mobile menu open", "#menuToggle", 800, () => document.getElementById("navLinks").classList.contains("open"));
-      await tapCase("mobile menu close", "#menuToggle", 800, () => !document.getElementById("navLinks").classList.contains("open"));
       await tapCase("switch to BM", '.lang-switch [data-lang="ms"]', 1000, () => document.documentElement.lang === "ms");
       await tapCase("switch to EN", '.lang-switch [data-lang="en"]', 1000, () => document.documentElement.lang === "en");
     }

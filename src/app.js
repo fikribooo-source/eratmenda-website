@@ -183,7 +183,7 @@ function applyStatic(){
     }else if(n._en!==undefined){n.nodeValue=n._en;n._en=undefined}
   }
   document.querySelectorAll("body [aria-label]").forEach(el=>{
-    if(el.id==="menuToggle"||el.closest(LANG_SKIP))return;
+    if(el.closest(LANG_SKIP))return;
     if(lang==="ms"){
       const v=el.getAttribute("aria-label");
       if(el._enAria===undefined&&Object.hasOwn(MS_TXT,v)){el._enAria=v;el.setAttribute("aria-label",MS_TXT[v])}
@@ -194,7 +194,6 @@ function applyStatic(){
   const md=document.querySelector('meta[name="description"]');
   if(md)md.content=lang==="ms"?"Eratmenda Enterprise: dobi layan diri, makanan dan penghantaran parsel dari Malaysia di Telisai, Brunei Darussalam.":"Eratmenda Enterprise: laundry, food and cross-border parcel services in Brunei Darussalam.";
   const ms_=document.getElementById("menuSearch");if(ms_)ms_.placeholder=lang==="ms"?"Cari dalam menu…":"Search the menu…";
-  const mt=document.getElementById("menuToggle");if(mt)mt.setAttribute("aria-label",lang==="ms"?"Buka menu":"Open menu");
   document.querySelectorAll(".lang-switch button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
 }
 function setLang(l,save){
